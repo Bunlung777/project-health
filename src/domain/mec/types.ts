@@ -61,6 +61,7 @@ export interface PatientAssessmentState {
   // Hypertension
   hasHypertension: boolean;
   htnLevel: 'lt_160_90' | 'gte_160_90';
+  htnAgeOver35: boolean;
   htnVascularStrokeTia: boolean;
   htnVascularMiIhd: boolean;
   htnVascularDvt: boolean;
@@ -68,6 +69,7 @@ export interface PatientAssessmentState {
 
   // Diabetes
   hasDiabetes: boolean;
+  dmAgeOver35: boolean;
   dmOver20Years: boolean;
   dmVascularDisease: boolean;
   dmNephropathy: boolean;
@@ -96,23 +98,40 @@ export interface PatientAssessmentState {
   // DVT
   hasDvt: boolean;
 
+  // Ischemic Heart Disease (IHD)
+  hasIhd: boolean;
+
   // Stroke
   hasStroke: boolean;
+
+  // Valvular Heart Disease (VHD)
+  hasVhd: boolean;
+  vhdType: 'uncomplicated' | 'complicated' | 'unknown' | '';
+
+  // Gallbladder Stone
+  hasGallbladderStone: boolean;
+  gallbladderStoneType: 'medically_treated' | 'cholecystectomy' | 'unknown' | '';
+
+  // Thyroid Disorder
+  hasThyroidDisorder: boolean;
+
+  // Thalassemia
+  hasThalassemia: boolean;
 
   // Viral Hepatitis
   hasViralHepatitisCarrier: boolean;
 
   // Cirrhosis
   hasCirrhosis: boolean;
-  cirrhosisSeverity: 'mild_compensated' | 'severe_decompensated' | 'unknown';
+  cirrhosisSeverity: 'mild_compensated' | 'severe_decompensated' | 'unknown' | '';
 
   // Breast mass / cancer
   hasBreastDisease: boolean;
-  breastDiseaseType: 'undiagnosed_mass' | 'benign' | 'cancer';
+  breastDiseaseType: 'undiagnosed_mass' | 'benign' | 'cancer' | '';
 
   // Epilepsy
   hasEpilepsy: boolean;
-  epilepsyDrugType: 'enzyme_inducer' | 'other_drugs' | 'unknown';
+  epilepsyDrugType: 'enzyme_inducer' | 'other_drugs' | 'unknown' | '';
 
   // Rifampicin / TB
   hasRifampicin: boolean;

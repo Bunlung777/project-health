@@ -134,7 +134,7 @@ export const PREGNANCY_CHECKLIST_ITEMS = [
   },
   {
     id: 'no_intercourse',
-    label: '2. ไม่เคยมีเพศสัมพันธ์เลย ตั้งแต่มีประจำเดือนปกติครั้งล่าสุด, ตั้งแต่คลอดบุตร, หรือตั้งแต่แท้งบุตร',
+    label: '2. ไม่เคยมีเพศสัมพันธ์เลยตั้งแต่มีประจำเดือนปกติครั้งล่าสุด, ตั้งแต่คลอดบุตร, หรือแท้งบุตร',
   },
   {
     id: 'consistent_contraception',
@@ -157,24 +157,39 @@ export const PREGNANCY_CHECKLIST_ITEMS = [
 export const THAI_ENUM_LABELS = {
   postpartumPeriod: {
     none: 'ไม่ได้อยู่ในระยะหลังคลอด',
-    lt_21_days: 'หลังคลอด < 21 วัน (น้อยกว่า 3 สัปดาห์)',
-    '21_to_42_days': 'หลังคลอด 21–42 วัน (< 6 สัปดาห์)',
-    gte_6_weeks_bf: 'หลังคลอด ≥ 6 สัปดาห์ (ให้นมบุตร)',
+    lt_21_days: 'หลังคลอด < 21 วัน (< 3 สัปดาห์)(ไม่ให้/ให้นมบุตร)',
+    '21_to_42_days': 'ไม่ให้/ให้นมบุตร (หลังคลอด < 6 สัปดาห์ / 21–42 วัน)',
+    gte_6_weeks_bf: 'ให้นมบุตร (หลังคลอด ≥ 6 สัปดาห์)',
+  },
+  vhdType: {
+    uncomplicated: 'ชนิดไม่มีภาวะแทรกซ้อน (Uncomplicated)',
+    complicated: 'ชนิดมีภาวะแทรกซ้อน (Complicated)',
+    unknown: 'ไม่ทราบชนิด (ต้องส่งต่อปรึกษาแพทย์)',
+    '': 'ยังไม่ได้ระบุข้อย่อย',
+  },
+  gallbladderStoneType: {
+    medically_treated: 'รักษาด้วยยา/ยังไม่ได้ผ่าตัดถุงน้ำดี (Medically treated)',
+    cholecystectomy: 'รักษาด้วยการผ่าตัดถุงน้ำดี (Cholecystectomy)',
+    unknown: 'ไม่ทราบ (ต้องส่งต่อปรึกษาแพทย์)',
+    '': 'ยังไม่ได้ระบุข้อย่อย',
   },
   cirrhosisSeverity: {
     mild_compensated: 'ระยะเริ่มต้น ตับยังทำงานชดเชยได้ (Mild / Compensated)',
     severe_decompensated: 'ระยะรุนแรง / ตับวาย (Severe / Decompensated)',
     unknown: 'ไม่ทราบระดับความรุนแรง (ต้องส่งต่อปรึกษาแพทย์)',
+    '': 'ยังไม่ได้ระบุข้อย่อย',
   },
   breastDiseaseType: {
     undiagnosed_mass: 'ก้อนเนื้อที่เต้านมที่ยังไม่ได้รับการวินิจฉัย',
     benign: 'ก้อนเนื้อเต้านมชนิดไม่ใช่เนื้อร้าย/ไม่ใช่มะเร็ง (Benign)',
     cancer: 'มะเร็งเต้านม (Breast Cancer)',
+    '': 'ยังไม่ได้ระบุข้อย่อย',
   },
   epilepsyDrugType: {
     enzyme_inducer:
       'ยากันชักกลุ่มกระตุ้นเอนไซม์ตับ (Phenytoin / Carbamazepine / Barbiturate / Primidone / Topiramate / Oxcarbazepine)',
     other_drugs: 'ยากันชักกลุ่มอื่นๆ ที่ไม่ลดฤทธิ์ยาคุมกำเนิด',
     unknown: 'ไม่ทราบชื่อยากันชัก (ต้องส่งต่อปรึกษาแพทย์)',
+    '': 'ยังไม่ได้ระบุข้อย่อย',
   },
 } as const;

@@ -248,6 +248,7 @@ export default function ContraceptiveDecisionSupportPage() {
   const stepNavRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [canScrollRight, setCanScrollRight] = React.useState(true);
+  const [step4SubError, setStep4SubError] = React.useState(false);
 
   const updateStepperScrollState = () => {
     const container = stepperContainerRef.current;
@@ -295,8 +296,28 @@ export default function ContraceptiveDecisionSupportPage() {
 
   const anyPreg = !state.pregnancyNoneOfSix && state.pregnancyCriteriaSelected.length > 0;
 
+  const getMissingStep4SubOptionElementId = (): string | null => {
+    if (state.noComorbidities) return null;
+    if (state.hasVhd && !state.vhdType) return 'cm-vhd';
+    if (state.hasCirrhosis && !state.cirrhosisSeverity) return 'cm-cirrhosis';
+    if (state.hasGallbladderStone && !state.gallbladderStoneType) return 'cm-gallbladder';
+    if (state.hasBreastDisease && !state.breastDiseaseType) return 'cm-breast';
+    if (state.hasEpilepsy && !state.epilepsyDrugType) return 'cm-epi';
+    return null;
+  };
+
   const goToStep = (step: number) => {
     if (step < 1 || step > 6) return;
+    if (currentStep === 4 && step >= 5) {
+      const missingId = getMissingStep4SubOptionElementId();
+      if (missingId) {
+        setStep4SubError(true);
+        document
+          .getElementById(missingId)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
     setCurrentStep(step);
   };
 
@@ -320,6 +341,18 @@ export default function ContraceptiveDecisionSupportPage() {
     if (currentStep === 3 && rfChecked) {
       goToStep(5);
       return;
+    }
+
+    // Step 4: Require sub-option selection for diseases with mandatory sub-choices
+    if (currentStep === 4) {
+      const missingId = getMissingStep4SubOptionElementId();
+      if (missingId) {
+        setStep4SubError(true);
+        document
+          .getElementById(missingId)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
     }
 
     if (currentStep < 6) {
@@ -392,9 +425,18 @@ export default function ContraceptiveDecisionSupportPage() {
 
   const liveBpLabelText = bpIsStage2
     ? `BP: ${sbp}/${dbp} mmHg (สูงระดับ 2 ห้ามใช้ COC Cat 4)`
+    : bpIsStage1 && age >= 35
+    ? `BP: ${sbp}/${dbp} mmHg (สูงระดับ 1 + อายุ ≥ 35 ปี -> COC Cat 3/4)`
     : bpIsStage1
     ? `BP: ${sbp}/${dbp} mmHg (สูงระดับ 1 Cat 3 COC)`
     : `ความดันโลหิต: ${sbp}/${dbp} mmHg (ปกติ)`;
+
+  // Age-only WHO MEC 6th Ed. breakdown
+  const ageCocCat: MecCategory = age >= 40 ? 2 : 1;
+  const ageDmpaCat: MecCategory = age < 18 || age > 45 ? 2 : 1;
+  const ageIudCat: MecCategory = age < 20 ? 2 : 1;
+  const hasAgeCat2 = ageCocCat === 2 || ageDmpaCat === 2 || ageIudCat === 2;
+  const ageOnlySummaryText = `COC(${ageCocCat}) POP(1) DMPA(${ageDmpaCat}) Implant(1) Cu-IUD(${ageIudCat})`;
 
   // Smoking labels matching spec
   const isHeavySmokerOver35 = state.smokingStatus === 'smoker' && age >= 35 && cigs >= 15;
@@ -765,6 +807,27 @@ export default function ContraceptiveDecisionSupportPage() {
                         ปี
                       </span>
                     </div>
+                    <div
+                      className={`mt-2 p-2.5 rounded-xl border text-[11px] space-y-1 ${
+                        hasAgeCat2 || age >= 35
+                          ? 'bg-[#F1F7F9] border-[#d3e5eb] text-[#1A505D]'
+                          : 'bg-[#F2F8F5] border-[#cbe5d7] text-[#16563C]'
+                      }`}
+                      id="hint-age-mec"
+                    >
+                      <div className="font-bold">
+                        เกณฑ์อายุอย่างเดียว (WHO MEC): {ageOnlySummaryText}
+                      </div>
+                      <div className="text-[10.5px] leading-snug">
+                        {age < 18 && 'อายุ < 18 ปี: DMPA(2), Cu-IUD(2) • '}
+                        {age >= 18 && age < 20 && 'อายุ 18–19 ปี: Cu-IUD(2), DMPA(1) • '}
+                        {age >= 40 && age <= 45 && 'อายุ 40–45 ปี: COC(2), DMPA(1) • '}
+                        {age > 45 && 'อายุ > 45 ปี: COC(2), DMPA(2) • '}
+                        {age >= 35
+                          ? 'อายุ ≥ 35 ปี: ระบบจะล็อกเงื่อนไข "อายุ ≥ 35 ปี" อัตโนมัติทุกจุดในหน้าโรคประจำตัวเพื่อป้องกันความผิดพลาด'
+                          : 'POP(1) และ Implant(1) ใช้ได้ทุกช่วงอายุ'}
+                      </div>
+                    </div>
                   </div>
 
                   <div>
@@ -1130,6 +1193,15 @@ export default function ContraceptiveDecisionSupportPage() {
                                   แจ้งเตือน (เมื่อเลือก DMPA): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                                 </div>
                               </div>
+                            ) : age >= 35 ? (
+                              <div className="p-2 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#8F1D1D] space-y-1">
+                                <div className="font-bold">
+                                  ผลประเมิน (ความดันสูง + อายุ ≥ 35 ปี): COC(3/4) POP(2) DMPA(3) Implant(2) Cu-IUD(1)
+                                </div>
+                                <div className="font-bold text-[#7D490D]">
+                                  แจ้งเตือน (เมื่อเลือก DMPA / CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
+                                </div>
+                              </div>
                             ) : (
                               <div className="p-2 rounded-lg bg-[#FDF4E7] border border-[#f3d9b1] text-[#7D490D] space-y-1">
                                 <div className="font-bold">
@@ -1192,7 +1264,7 @@ export default function ContraceptiveDecisionSupportPage() {
                         value="bf"
                       />
                       <span className="text-[13px] font-bold text-[#28161c]">
-                        ให้นมบุตร (คลอด &lt; 6 สัปดาห์ / 21–42 วัน)
+                        ไม่ให้/ให้นมบุตร (หลังคลอด &lt; 6 สัปดาห์ / 21–42 วัน)
                       </span>
                     </label>
 
@@ -1215,7 +1287,7 @@ export default function ContraceptiveDecisionSupportPage() {
                         value="bottle"
                       />
                       <span className="text-[13px] font-bold text-[#28161c]">
-                        หลังคลอด &lt; 21 วัน (&lt; 3 สัปดาห์)
+                        หลังคลอด &lt; 21 วัน (&lt; 3 สัปดาห์)(ไม่ให้/ให้นมบุตร)
                       </span>
                     </label>
 
@@ -1260,7 +1332,7 @@ export default function ContraceptiveDecisionSupportPage() {
                               ผลประเมิน: COC(4) ตัดออกจากระบบทันที • แนะนำ POP, DMPA, Implant
                             </div>
                             <div>
-                              เหตุผล: ให้นมบุตรหลังคลอด &lt; 6 สัปดาห์ ฮอร์โมนเอสโตรเจนกดการสร้างน้ำนมและเพิ่มความเสี่ยงลิ่มเลือดอุดตัน
+                              เหตุผล: ช่วงหลังคลอด &lt; 6 สัปดาห์ (21–42 วัน) ทั้งกรณีไม่ให้/ให้นมบุตร ฮอร์โมนเอสโตรเจนกดการสร้างน้ำนมและเพิ่มความเสี่ยงลิ่มเลือดอุดตัน
                             </div>
                           </>
                         )}
@@ -1314,13 +1386,13 @@ export default function ContraceptiveDecisionSupportPage() {
                     {
                       id: 'menses_7_days',
                       ckId: 'ck-p1',
-                      title: '1. ประจำเดือนมาปกติภายใน 7 วันที่ผ่านมา',
+                      title: '1. อยู่ในช่วง 7 วันแรกนับจากวันแรกที่มีประจำเดือนปกติ (First 7 days of normal menses)',
                       sub: 'First 7 days of normal menses',
                     },
                     {
                       id: 'no_intercourse',
                       ckId: 'ck-p2',
-                      title: '2. ไม่เคยมีเพศสัมพันธ์เลยนับตั้งแต่รอบเดือนล่าสุด / หลังคลอด / หลังแท้ง',
+                      title: '2. ไม่เคยมีเพศสัมพันธ์เลยตั้งแต่มีประจำเดือนปกติครั้งล่าสุด, ตั้งแต่คลอดบุตร, หรือแท้งบุตร',
                       sub: 'ไม่มีโอกาสสัมผัสอสุจิหรือปฏิสนธิ',
                     },
                     {
@@ -1942,6 +2014,21 @@ export default function ContraceptiveDecisionSupportPage() {
                             />
                             <span>≥ 160/90 mmHg</span>
                           </label>
+                          <label className="flex items-center gap-2 pt-1 text-[#28161c] opacity-90 cursor-not-allowed">
+                            <input
+                              checked={state.htnAgeOver35}
+                              className="w-4 h-4 accent-[#9e2d50]"
+                              disabled
+                              readOnly
+                              type="checkbox"
+                            />
+                            <span className="font-semibold">
+                              อายุ ≥ 35 ปี (ไม่ว่าความดันจะเท่าไหร่ก็ตาม)
+                            </span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#ffd5e1] font-bold">
+                              ล็อกตามอายุหน้า 1
+                            </span>
+                          </label>
                           <div className="pt-1 font-bold text-[#9e2d50]">
                             มีโรคร่วมหลอดเลือด (Vascular disease):
                           </div>
@@ -1997,6 +2084,18 @@ export default function ContraceptiveDecisionSupportPage() {
                                 แจ้งเตือน (เมื่อเลือก DMPA): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                               </div>
                             </div>
+                          ) : state.htnAgeOver35 ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#8F1D1D] space-y-1 mt-1">
+                              <div className="font-bold">
+                                ผลประเมิน: COC(3/4) POP(2) DMPA(3) Implant(2) Cu-IUD(1)
+                              </div>
+                              <div>
+                                เหตุผล: ผู้ที่เป็นความดันโลหิตสูงร่วมกับอายุ ≥ 35 ปี (ไม่ว่าความดันจะเท่าไหร่ก็ตาม) มีความเสี่ยงต่อโรคหลอดเลือดสมองและหัวใจสูงขึ้น ระบบจึงจัด COC เป็น CAT 4 (ห้ามใช้ที่ รพ.สต.)
+                              </div>
+                              <div className="font-bold text-[#7D490D]">
+                                แจ้งเตือน (เมื่อเลือก DMPA / CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
+                              </div>
+                            </div>
                           ) : (
                             <div className="p-2.5 rounded-lg bg-[#FDF4E7] border border-[#f3d9b1] text-[#7D490D] space-y-1 mt-1">
                               <div className="font-bold">
@@ -2027,6 +2126,19 @@ export default function ContraceptiveDecisionSupportPage() {
                       </label>
                       {state.hasDiabetes && (
                         <div className="pl-6 space-y-1.5 text-[11.5px]">
+                          <label className="flex items-center gap-2 text-[#28161c] opacity-90 cursor-not-allowed">
+                            <input
+                              checked={state.dmAgeOver35}
+                              className="w-4 h-4 accent-[#9e2d50]"
+                              disabled
+                              readOnly
+                              type="checkbox"
+                            />
+                            <span className="font-semibold">อายุ ≥ 35 ปี</span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#ffd5e1] font-bold">
+                              ล็อกตามอายุหน้า 1
+                            </span>
+                          </label>
                           {[
                             { k: 'dmOver20Years' as const, l: 'เป็นเบาหวานเกิน 20 ปี' },
                             {
@@ -2050,10 +2162,15 @@ export default function ContraceptiveDecisionSupportPage() {
                               <span>{d.l}</span>
                             </label>
                           ))}
-                          <label className="flex items-center gap-2 pt-0.5 text-[#16563C] font-semibold">
+                          <label
+                            className={`flex items-center gap-2 pt-0.5 text-[#16563C] font-semibold ${
+                              state.dmAgeOver35 ? 'opacity-50 cursor-not-allowed' : ''
+                            }`}
+                          >
                             <input
                               checked={state.dmNoComplications}
                               className="w-4 h-4 accent-[#16563C]"
+                              disabled={state.dmAgeOver35}
                               onChange={(e) => {
                                 if (e.target.checked) {
                                   mutateState((prev) => ({
@@ -2112,8 +2229,20 @@ export default function ContraceptiveDecisionSupportPage() {
                       </label>
                       {state.hasDyslipidemia && (
                         <div className="pl-6 space-y-1.5 text-[11.5px]">
+                          <label className="flex items-center gap-2 text-[#28161c] opacity-90 cursor-not-allowed">
+                            <input
+                              checked={state.dlpAgeOver35}
+                              className="w-4 h-4 accent-[#9e2d50]"
+                              disabled
+                              readOnly
+                              type="checkbox"
+                            />
+                            <span className="font-semibold">อายุ ≥ 35 ปี (จากข้อด้านบน)</span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#ffd5e1] font-bold">
+                              ล็อกตามอายุหน้า 1
+                            </span>
+                          </label>
                           {[
-                            { k: 'dlpAgeOver35' as const, l: 'อายุ ≥ 35 ปี (จากข้อด้านบน)' },
                             { k: 'dlpDiabetes' as const, l: 'เบาหวาน (จากข้อด้านบน)' },
                             { k: 'dlpHypertension' as const, l: 'ความดันโลหิตสูง (จากข้อด้านบน)' },
                             { k: 'dlpSmoking' as const, l: 'สูบบุหรี่ (จากข้อด้านบน)' },
@@ -2128,15 +2257,19 @@ export default function ContraceptiveDecisionSupportPage() {
                               <span>{dl.l}</span>
                             </label>
                           ))}
-                          <label className="flex items-center gap-2 pt-0.5 text-[#16563C] font-semibold">
+                          <label
+                            className={`flex items-center gap-2 pt-0.5 text-[#16563C] font-semibold ${
+                              state.dlpAgeOver35 ? 'opacity-50 cursor-not-allowed' : ''
+                            }`}
+                          >
                             <input
                               checked={state.dlpNoRiskFactors}
                               className="w-4 h-4 accent-[#16563C]"
+                              disabled={state.dlpAgeOver35}
                               onChange={(e) => {
                                 if (e.target.checked) {
                                   mutateState((prev) => ({
                                     ...prev,
-                                    dlpAgeOver35: false,
                                     dlpDiabetes: false,
                                     dlpHypertension: false,
                                     dlpSmoking: false,
@@ -2210,25 +2343,38 @@ export default function ContraceptiveDecisionSupportPage() {
                       {state.hasMigraine && (
                         <div className="pl-6 space-y-1.5 text-[11.5px]">
                           {[
-                            { val: 'with_aura' as const, l: 'มีออร่า (Aura)' },
+                            { val: 'with_aura' as const, l: 'มีออร่า (Aura)', lockedOut: false },
                             {
                               val: 'without_aura_lt_35' as const,
                               l: 'ไม่มีออร่า + อายุ < 35 ปี',
+                              lockedOut: age >= 35,
                             },
                             {
                               val: 'without_aura_gte_35' as const,
                               l: 'ไม่มีออร่า + อายุ ≥ 35 ปี',
+                              lockedOut: age < 35,
                             },
                           ].map((m) => (
-                            <label key={m.val} className="flex items-center gap-2">
+                            <label
+                              key={m.val}
+                              className={`flex items-center gap-2 ${
+                                m.lockedOut ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
+                              }`}
+                            >
                               <input
                                 checked={state.migraineType === m.val}
                                 className="w-4 h-4 accent-[#9e2d50]"
+                                disabled={m.lockedOut}
                                 name="mig-type"
                                 onChange={() => updateState('migraineType', m.val)}
                                 type="radio"
                               />
                               <span>{m.l}</span>
+                              {m.val !== 'with_aura' && !m.lockedOut && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#ffd5e1] font-bold">
+                                  ล็อกตามอายุหน้า 1 ({age} ปี)
+                                </span>
+                              )}
                             </label>
                           ))}
                           {state.migraineType === 'with_aura' ? (
@@ -2285,6 +2431,9 @@ export default function ContraceptiveDecisionSupportPage() {
                             ผลประเมิน: COC(4) POP(3) DMPA(3) Implant(3) Cu-IUD(1)
                           </div>
                           <div>
+                            เพิ่มเติม: เนื่องจากโรค SLE มีภาวะ/เงื่อนไขที่ต้องพิจารณาหลายประการ จึงตั้งเงื่อนไขที่รุนแรงที่สุดที่อาจจะเกิดขึ้นไว้เป็นอันดับแรก
+                          </div>
+                          <div>
                             เหตุผล: ผู้ป่วย SLE ส่วนใหญ่มีสารสร้างลิ่มเลือดอุดตันในร่างกายอยู่แล้ว ฮอร์โมนในยาคุมรวมจะไปกระตุ้นให้เลือดข้นและแข็งตัวง่ายขึ้น เสี่ยงต่อการเกิดเส้นเลือดสมองตีบ (อัมพฤกษ์/อัมพาต) หรือลิ่มเลือดอุดตันในปอด นอกจากนั้นฮอร์โมนยังมีฤทธิ์กระตุ้นระบบภูมิคุ้มกันที่ผิดปกติ อาจส่งผลให้อาการของโรคพุ่มพวงกำเริบรุนแรงขึ้น หรือทำให้ไตอักเสบแย่ลง
                           </div>
                           <div className="font-bold text-[#7D490D]">
@@ -2319,6 +2468,42 @@ export default function ContraceptiveDecisionSupportPage() {
                       )}
                     </div>
 
+                    {/* โรคเส้นเลือดหัวใจตีบ/อุดตัน (IHD) */}
+                    <div className="p-3 rounded-xl border border-[#f0dce2] bg-[#fffcfc] space-y-2">
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          checked={state.hasIhd}
+                          className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
+                          id="cm-ihd"
+                          onChange={(e) => updateState('hasIhd', e.target.checked)}
+                          type="checkbox"
+                        />
+                        <strong className="text-[12.5px] text-[#28161c] block">
+                          โรคเส้นเลือดหัวใจตีบ/อุดตัน (Ischemic heart disease: IHD) (กำลังเป็นอยู่/มีประวัติเคยเป็น)
+                        </strong>
+                      </label>
+                      {state.hasIhd && (
+                        <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#8F1D1D] text-[11.5px] space-y-1.5">
+                          <div className="font-bold">
+                            ผลประเมิน: COC(4) POP(3) DMPA(3) Implant(3) Cu-IUD(1)
+                          </div>
+                          <div>
+                            เหตุผล: ฮอร์โมนในยาคุมรวม กระตุ้นการแข็งตัวของเลือดและทำให้เลือดข้นแข็งตัวง่าย เพิ่มความเสี่ยงต่อการเกิด IHD ซ้ำสูงขึ้นอย่างมาก
+                          </div>
+                          <div className="font-bold text-[#7D490D]">
+                            แจ้งเตือน (เมื่อเลือก CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
+                          </div>
+                          <button
+                            className="px-2.5 py-1 rounded-lg bg-[#ba1a1a] text-white text-[11px] font-bold cursor-pointer hover:bg-[#991515] transition-colors"
+                            onClick={() => selectMethodAndGoStep6('COC')}
+                            type="button"
+                          >
+                            ดูผลประเมิน COC (CAT 4)
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
                     {/* โรคหลอดเลือดสมองตีบ/แตก (Stroke) */}
                     <div className="p-3 rounded-xl border border-[#f0dce2] bg-[#fffcfc] space-y-2">
                       <label className="flex items-start gap-2.5 cursor-pointer">
@@ -2347,6 +2532,99 @@ export default function ContraceptiveDecisionSupportPage() {
                       )}
                     </div>
 
+                    {/* โรคลิ้นหัวใจ (VHD) */}
+                    <div
+                      className={`p-3 rounded-xl border bg-[#fffcfc] space-y-2 ${
+                        step4SubError && state.hasVhd && !state.vhdType
+                          ? 'border-[#ba1a1a] bg-[#fff8f8]'
+                          : 'border-[#f0dce2]'
+                      }`}
+                      id="cm-vhd"
+                    >
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          checked={state.hasVhd}
+                          className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setStep4SubError(false);
+                            mutateState((prev) => ({
+                              ...prev,
+                              noComorbidities: checked ? false : prev.noComorbidities,
+                              hasVhd: checked,
+                              vhdType: checked ? prev.vhdType : '',
+                            }));
+                          }}
+                          type="checkbox"
+                        />
+                        <div>
+                          <strong className="text-[12.5px] text-[#28161c] block">
+                            โรคลิ้นหัวใจ (Valvular heart disease: VHD)
+                          </strong>
+                          <span className="text-[11px] text-[#9e2d50] font-semibold">
+                            (ถ้าเลือกข้อนี้ กรุณาเลือกข้อย่อยด้านล่างด้วย)
+                          </span>
+                        </div>
+                      </label>
+                      {state.hasVhd && (
+                        <div className="pl-6 space-y-1.5 text-[11.5px]">
+                          {[
+                            { val: 'uncomplicated' as const, l: 'ชนิดไม่มีภาวะแทรกซ้อน (Uncomplicated)' },
+                            { val: 'complicated' as const, l: 'ชนิดมีภาวะแทรกซ้อน (Complicated)' },
+                            { val: 'unknown' as const, l: 'ไม่ทราบชนิด' },
+                          ].map((v) => (
+                            <label key={v.val} className="flex items-center gap-2 cursor-pointer">
+                              <input
+                                checked={state.vhdType === v.val}
+                                className="w-4 h-4 accent-[#9e2d50]"
+                                name="vhd-type"
+                                onChange={() => {
+                                  setStep4SubError(false);
+                                  updateState('vhdType', v.val);
+                                }}
+                                type="radio"
+                              />
+                              <span>{v.l}</span>
+                            </label>
+                          ))}
+                          {!state.vhdType ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#ba1a1a] font-bold mt-1">
+                              กรุณาเลือกข้อย่อยของโรคลิ้นหัวใจ (VHD) ก่อนดำเนินการต่อ
+                            </div>
+                          ) : state.vhdType === 'uncomplicated' ? (
+                            <div className="p-2.5 rounded-lg bg-[#F2F8F5] border border-[#cbe5d7] text-[#16563C] font-bold mt-1">
+                              ผลประเมิน: COC(2) POP(1) DMPA(1) Implant(1) Cu-IUD(1)
+                            </div>
+                          ) : state.vhdType === 'complicated' ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#8F1D1D] space-y-1.5 mt-1">
+                              <div className="font-bold">
+                                ผลประเมิน: COC(4) POP(1) DMPA(1) Implant(1) Cu-IUD(2)
+                              </div>
+                              <div>
+                                เหตุผล: ฮอร์โมนในยาคุมรวม สามารถทำให้เกิดภาวะเลือดแข็งตัวง่ายซึ่งเป็นการเพิ่มความเสี่ยงซ้ำซ้อนจนอาจเป็นอันตรายถึงชีวิตได้
+                              </div>
+                              <button
+                                className="px-2.5 py-1 rounded-lg bg-[#ba1a1a] text-white text-[11px] font-bold cursor-pointer hover:bg-[#991515] transition-colors"
+                                onClick={() => selectMethodAndGoStep6('COC')}
+                                type="button"
+                              >
+                                ดูผลประเมิน COC (CAT 4)
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="p-2.5 rounded-lg bg-[#FDF4E7] border border-[#f3d9b1] text-[#7D490D] space-y-1 mt-1">
+                              <div className="font-bold">
+                                ผลประเมิน: COC(3) POP(1) DMPA(1) Implant(1) Cu-IUD(2)
+                              </div>
+                              <div className="font-bold text-[#9e2d50]">
+                                แจ้งเตือน: ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     {/* พาหะไวรัสตับอักเสบ */}
                     <div className="p-3 rounded-xl border border-[#f0dce2] bg-[#fffcfc] space-y-2">
                       <label className="flex items-start gap-2.5 cursor-pointer">
@@ -2368,17 +2646,38 @@ export default function ContraceptiveDecisionSupportPage() {
                     </div>
 
                     {/* โรคตับแข็ง */}
-                    <div className="p-3 rounded-xl border border-[#f0dce2] bg-[#fffcfc] space-y-2">
+                    <div
+                      className={`p-3 rounded-xl border bg-[#fffcfc] space-y-2 ${
+                        step4SubError && state.hasCirrhosis && !state.cirrhosisSeverity
+                          ? 'border-[#ba1a1a] bg-[#fff8f8]'
+                          : 'border-[#f0dce2]'
+                      }`}
+                      id="cm-cirrhosis"
+                    >
                       <label className="flex items-start gap-2.5 cursor-pointer">
                         <input
                           checked={state.hasCirrhosis}
                           className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
-                          onChange={(e) => updateState('hasCirrhosis', e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setStep4SubError(false);
+                            mutateState((prev) => ({
+                              ...prev,
+                              noComorbidities: checked ? false : prev.noComorbidities,
+                              hasCirrhosis: checked,
+                              cirrhosisSeverity: checked ? prev.cirrhosisSeverity : '',
+                            }));
+                          }}
                           type="checkbox"
                         />
-                        <strong className="text-[12.5px] text-[#28161c] block">
-                          โรคตับแข็ง (Cirrhosis)
-                        </strong>
+                        <div>
+                          <strong className="text-[12.5px] text-[#28161c] block">
+                            โรคตับแข็ง (Cirrhosis)
+                          </strong>
+                          <span className="text-[11px] text-[#9e2d50] font-semibold">
+                            (ถ้าเลือกข้อนี้ กรุณาเลือกข้อย่อยด้านล่างด้วย)
+                          </span>
+                        </div>
                       </label>
                       {state.hasCirrhosis && (
                         <div className="pl-6 space-y-1.5 text-[11.5px]">
@@ -2387,18 +2686,25 @@ export default function ContraceptiveDecisionSupportPage() {
                             { val: 'severe_decompensated' as const, l: 'Severe (Decompensated)' },
                             { val: 'unknown' as const, l: 'ไม่ทราบ' },
                           ].map((c) => (
-                            <label key={c.val} className="flex items-center gap-2">
+                            <label key={c.val} className="flex items-center gap-2 cursor-pointer">
                               <input
                                 checked={state.cirrhosisSeverity === c.val}
                                 className="w-4 h-4 accent-[#9e2d50]"
                                 name="cirr-sev"
-                                onChange={() => updateState('cirrhosisSeverity', c.val)}
+                                onChange={() => {
+                                  setStep4SubError(false);
+                                  updateState('cirrhosisSeverity', c.val);
+                                }}
                                 type="radio"
                               />
                               <span>{c.l}</span>
                             </label>
                           ))}
-                          {state.cirrhosisSeverity === 'mild_compensated' ? (
+                          {!state.cirrhosisSeverity ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#ba1a1a] font-bold mt-1">
+                              กรุณาเลือกข้อย่อยของโรคตับแข็งก่อนดำเนินการต่อ
+                            </div>
+                          ) : state.cirrhosisSeverity === 'mild_compensated' ? (
                             <div className="p-2.5 rounded-lg bg-[#F2F8F5] border border-[#cbe5d7] text-[#16563C] font-bold mt-1">
                               ผลประเมิน: COC(1) POP(1) DMPA(1) Implant(1) Cu-IUD(1)
                             </div>
@@ -2423,18 +2729,178 @@ export default function ContraceptiveDecisionSupportPage() {
                       )}
                     </div>
 
-                    {/* โรคก้อนเนื้อที่เต้านม */}
+                    {/* โรคนิ่วในถุงน้ำดี (Gall bladder stone) */}
+                    <div
+                      className={`p-3 rounded-xl border bg-[#fffcfc] space-y-2 ${
+                        step4SubError && state.hasGallbladderStone && !state.gallbladderStoneType
+                          ? 'border-[#ba1a1a] bg-[#fff8f8]'
+                          : 'border-[#f0dce2]'
+                      }`}
+                      id="cm-gallbladder"
+                    >
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          checked={state.hasGallbladderStone}
+                          className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setStep4SubError(false);
+                            mutateState((prev) => ({
+                              ...prev,
+                              noComorbidities: checked ? false : prev.noComorbidities,
+                              hasGallbladderStone: checked,
+                              gallbladderStoneType: checked ? prev.gallbladderStoneType : '',
+                            }));
+                          }}
+                          type="checkbox"
+                        />
+                        <div>
+                          <strong className="text-[12.5px] text-[#28161c] block">
+                            โรคนิ่วในถุงน้ำดี (Gall bladder stone)
+                          </strong>
+                          <span className="text-[11px] text-[#9e2d50] font-semibold">
+                            (ถ้าเลือกข้อนี้ กรุณาเลือกข้อย่อยด้านล่างด้วย)
+                          </span>
+                        </div>
+                      </label>
+                      {state.hasGallbladderStone && (
+                        <div className="pl-6 space-y-1.5 text-[11.5px]">
+                          {[
+                            {
+                              val: 'medically_treated' as const,
+                              l: 'รักษาด้วยยา/ยังไม่ได้ผ่าตัดถุงน้ำดี (Medically treated)',
+                            },
+                            {
+                              val: 'cholecystectomy' as const,
+                              l: 'รักษาด้วยการผ่าตัดถุงน้ำดี (Cholecystectomy)',
+                            },
+                            { val: 'unknown' as const, l: 'ไม่ทราบ' },
+                          ].map((gb) => (
+                            <label key={gb.val} className="flex items-center gap-2 cursor-pointer">
+                              <input
+                                checked={state.gallbladderStoneType === gb.val}
+                                className="w-4 h-4 accent-[#9e2d50]"
+                                name="gb-type"
+                                onChange={() => {
+                                  setStep4SubError(false);
+                                  updateState('gallbladderStoneType', gb.val);
+                                }}
+                                type="radio"
+                              />
+                              <span>{gb.l}</span>
+                            </label>
+                          ))}
+                          {!state.gallbladderStoneType ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#ba1a1a] font-bold mt-1">
+                              กรุณาเลือกข้อย่อยของโรคนิ่วในถุงน้ำดีก่อนดำเนินการต่อ
+                            </div>
+                          ) : state.gallbladderStoneType === 'medically_treated' ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF4E7] border border-[#f3d9b1] text-[#7D490D] space-y-1 mt-1">
+                              <div className="font-bold">
+                                ผลประเมิน: COC(3) POP(2) DMPA(2) Implant(2) Cu-IUD(1)
+                              </div>
+                              <div className="font-bold text-[#9e2d50]">
+                                แจ้งเตือน (CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
+                              </div>
+                            </div>
+                          ) : state.gallbladderStoneType === 'cholecystectomy' ? (
+                            <div className="p-2.5 rounded-lg bg-[#F2F8F5] border border-[#cbe5d7] text-[#16563C] font-bold mt-1">
+                              ผลประเมิน: COC(2) POP(2) DMPA(2) Implant(2) Cu-IUD(1)
+                            </div>
+                          ) : (
+                            <div className="p-2.5 rounded-lg bg-[#FDF4E7] border border-[#f3d9b1] text-[#7D490D] space-y-1 mt-1">
+                              <div className="font-bold">
+                                ผลประเมิน: COC(3) POP(2) DMPA(2) Implant(2) Cu-IUD(1)
+                              </div>
+                              <div className="font-bold text-[#9e2d50]">
+                                แจ้งเตือน: ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* โรคต่อมไทรอยด์ (Thyroid disorder) */}
                     <div className="p-3 rounded-xl border border-[#f0dce2] bg-[#fffcfc] space-y-2">
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          checked={state.hasThyroidDisorder}
+                          className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
+                          id="cm-thyroid"
+                          onChange={(e) => updateState('hasThyroidDisorder', e.target.checked)}
+                          type="checkbox"
+                        />
+                        <strong className="text-[12.5px] text-[#28161c] block">
+                          โรคต่อมไทรอยด์ (Thyroid disorder) (simple goiter/hyperthyroid/hypothyroid)
+                        </strong>
+                      </label>
+                      {state.hasThyroidDisorder && (
+                        <div className="p-2.5 rounded-lg bg-[#F2F8F5] border border-[#cbe5d7] text-[#16563C] text-[11.5px] font-bold">
+                          ผลประเมิน: COC(1) POP(1) DMPA(1) Implant(1) Cu-IUD(1)
+                        </div>
+                      )}
+                    </div>
+
+                    {/* โรคเลือดจางธาลัสซีเมีย (Thalassemia) */}
+                    <div className="p-3 rounded-xl border border-[#f0dce2] bg-[#fffcfc] space-y-2">
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          checked={state.hasThalassemia}
+                          className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
+                          id="cm-thalassemia"
+                          onChange={(e) => updateState('hasThalassemia', e.target.checked)}
+                          type="checkbox"
+                        />
+                        <strong className="text-[12.5px] text-[#28161c] block">
+                          โรคเลือดจางธาลัสซีเมีย (Thalassemia)
+                        </strong>
+                      </label>
+                      {state.hasThalassemia && (
+                        <div className="p-2.5 rounded-lg bg-[#F1F7F9] border border-[#d3e5eb] text-[#1A505D] text-[11.5px] space-y-1">
+                          <div className="font-bold">
+                            ผลประเมิน: COC(1) POP(1) DMPA(1) Implant(1) Cu-IUD(2)
+                          </div>
+                          <div>
+                            หมายเหตุ (Cu-IUD Cat 2): ห่วงอนามัยทองแดงอาจทำให้ประจำเดือนมามากขึ้น ควรติดตามอาการซีดเป็นระยะ
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* โรคก้อนเนื้อที่เต้านม */}
+                    <div
+                      className={`p-3 rounded-xl border bg-[#fffcfc] space-y-2 ${
+                        step4SubError && state.hasBreastDisease && !state.breastDiseaseType
+                          ? 'border-[#ba1a1a] bg-[#fff8f8]'
+                          : 'border-[#f0dce2]'
+                      }`}
+                      id="cm-breast"
+                    >
                       <label className="flex items-start gap-2.5 cursor-pointer">
                         <input
                           checked={state.hasBreastDisease}
                           className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
-                          onChange={(e) => updateState('hasBreastDisease', e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setStep4SubError(false);
+                            mutateState((prev) => ({
+                              ...prev,
+                              noComorbidities: checked ? false : prev.noComorbidities,
+                              hasBreastDisease: checked,
+                              breastDiseaseType: checked ? prev.breastDiseaseType : '',
+                            }));
+                          }}
                           type="checkbox"
                         />
-                        <strong className="text-[12.5px] text-[#28161c] block">
-                          โรคก้อนเนื้อที่เต้านม
-                        </strong>
+                        <div>
+                          <strong className="text-[12.5px] text-[#28161c] block">
+                            โรคก้อนเนื้อที่เต้านม
+                          </strong>
+                          <span className="text-[11px] text-[#9e2d50] font-semibold">
+                            (ถ้าเลือกข้อนี้ กรุณาเลือกข้อย่อยด้านล่างด้วย)
+                          </span>
+                        </div>
                       </label>
                       {state.hasBreastDisease && (
                         <div className="pl-6 space-y-1.5 text-[11.5px]">
@@ -2449,18 +2915,25 @@ export default function ContraceptiveDecisionSupportPage() {
                             },
                             { val: 'cancer' as const, l: 'มะเร็งเต้านม' },
                           ].map((b) => (
-                            <label key={b.val} className="flex items-center gap-2">
+                            <label key={b.val} className="flex items-center gap-2 cursor-pointer">
                               <input
                                 checked={state.breastDiseaseType === b.val}
                                 className="w-4 h-4 accent-[#9e2d50]"
                                 name="breast-type"
-                                onChange={() => updateState('breastDiseaseType', b.val)}
+                                onChange={() => {
+                                  setStep4SubError(false);
+                                  updateState('breastDiseaseType', b.val);
+                                }}
                                 type="radio"
                               />
                               <span>{b.l}</span>
                             </label>
                           ))}
-                          {state.breastDiseaseType === 'undiagnosed_mass' ? (
+                          {!state.breastDiseaseType ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#ba1a1a] font-bold mt-1">
+                              กรุณาเลือกข้อย่อยของโรคก้อนเนื้อที่เต้านมก่อนดำเนินการต่อ
+                            </div>
+                          ) : state.breastDiseaseType === 'undiagnosed_mass' ? (
                             <div className="p-2.5 rounded-lg bg-[#F2F8F5] border border-[#cbe5d7] text-[#16563C] font-bold mt-1">
                               ผลประเมิน: COC(2) POP(2) DMPA(2) Implant(2) Cu-IUD(1)
                             </div>
@@ -2483,18 +2956,38 @@ export default function ContraceptiveDecisionSupportPage() {
                     </div>
 
                     {/* โรคลมชัก (ยากันชัก) */}
-                    <div className="p-3 rounded-xl border border-[#f0dce2] bg-[#fffcfc] space-y-2">
+                    <div
+                      className={`p-3 rounded-xl border bg-[#fffcfc] space-y-2 ${
+                        step4SubError && state.hasEpilepsy && !state.epilepsyDrugType
+                          ? 'border-[#ba1a1a] bg-[#fff8f8]'
+                          : 'border-[#f0dce2]'
+                      }`}
+                      id="cm-epi"
+                    >
                       <label className="flex items-start gap-2.5 cursor-pointer">
                         <input
                           checked={state.hasEpilepsy}
                           className="w-4 h-4 mt-0.5 accent-[#9e2d50] shrink-0"
-                          id="cm-epi"
-                          onChange={(e) => updateState('hasEpilepsy', e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setStep4SubError(false);
+                            mutateState((prev) => ({
+                              ...prev,
+                              noComorbidities: checked ? false : prev.noComorbidities,
+                              hasEpilepsy: checked,
+                              epilepsyDrugType: checked ? prev.epilepsyDrugType : '',
+                            }));
+                          }}
                           type="checkbox"
                         />
-                        <strong className="text-[12.5px] text-[#28161c] block">
-                          โรคลมชัก : ระบุยาที่ทานเพื่อป้องกันชัก
-                        </strong>
+                        <div>
+                          <strong className="text-[12.5px] text-[#28161c] block">
+                            โรคลมชัก : ระบุยาที่ทานเพื่อป้องกันชัก
+                          </strong>
+                          <span className="text-[11px] text-[#9e2d50] font-semibold">
+                            (ถ้าเลือกข้อนี้ กรุณาระบุกลุ่มยากันชักด้านล่างด้วย)
+                          </span>
+                        </div>
                       </label>
                       {state.hasEpilepsy && (
                         <div className="pl-6 space-y-1.5 text-[11.5px]">
@@ -2506,18 +2999,25 @@ export default function ContraceptiveDecisionSupportPage() {
                             { val: 'other_drugs' as const, l: 'ยาอื่นๆ ที่ไม่ใช่ข้อด้านบน' },
                             { val: 'unknown' as const, l: 'ไม่ทราบ' },
                           ].map((ep) => (
-                            <label key={ep.val} className="flex items-center gap-2">
+                            <label key={ep.val} className="flex items-center gap-2 cursor-pointer">
                               <input
                                 checked={state.epilepsyDrugType === ep.val}
                                 className="w-4 h-4 accent-[#9e2d50]"
                                 name="epi-type"
-                                onChange={() => updateState('epilepsyDrugType', ep.val)}
+                                onChange={() => {
+                                  setStep4SubError(false);
+                                  updateState('epilepsyDrugType', ep.val);
+                                }}
                                 type="radio"
                               />
                               <span>{ep.l}</span>
                             </label>
                           ))}
-                          {state.epilepsyDrugType === 'enzyme_inducer' ? (
+                          {!state.epilepsyDrugType ? (
+                            <div className="p-2.5 rounded-lg bg-[#FDF3F3] border border-[#fbd4d4] text-[#ba1a1a] font-bold mt-1">
+                              กรุณาระบุกลุ่มยากันชักของโรคลมชักก่อนดำเนินการต่อ
+                            </div>
+                          ) : state.epilepsyDrugType === 'enzyme_inducer' ? (
                             <div className="p-2.5 rounded-lg bg-[#FDF4E7] border border-[#f3d9b1] text-[#7D490D] space-y-1 mt-1">
                               <div className="font-bold">
                                 ผลประเมิน: COC(3) POP(3) DMPA(1) Implant(2) Cu-IUD(1)
@@ -2629,7 +3129,7 @@ export default function ContraceptiveDecisionSupportPage() {
                   <MaterialIcon name="info" className="w-[18px] h-[18px] text-[18px] shrink-0" />
                   <span>
                     {state.noComorbidities
-                      ? 'ไม่มีประวัติการใช้ยาเหนี่ยวนำเอนไซม์หรือโรคแทรกซ้อน'
+                      ? 'ไม่มีประวัติการใช้ยาหรือโรคแทรกซ้อน'
                       : 'บันทึกข้อมูลโรคประจำตัวและยาที่ใช้เรียบร้อยแล้ว กดดำเนินการต่อเพื่อดูผลประเมิน'}
                   </span>
                 </div>
@@ -2658,6 +3158,16 @@ export default function ContraceptiveDecisionSupportPage() {
                 <p className="text-[11.5px] text-[#564145]">
                   เกณฑ์มาตรฐาน WHO MEC 6th Edition (Worst-Category Wins)
                 </p>
+                {evaluation.pregnancyStatus.isPregnantStop && (
+                  <div className="p-3 rounded-xl bg-[#FDF3F3] border border-[#fbd4d4] text-[#8F1D1D] text-[12px] space-y-1 mt-1">
+                    <div className="font-bold">
+                      ผลตรวจปัสสาวะ (UPT) เป็นบวก (ตั้งครรภ์) — งดให้บริการวิธีคุมกำเนิดทุกชนิด
+                    </div>
+                    <div>
+                      แนวทางปฏิบัติ: แนะนำให้คำปรึกษาและส่งต่อผู้รับบริการเข้าคลินิกฝากครรภ์ (ANC) ทันที
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* 5 Mobile Method Cards Stacked */}
@@ -2691,7 +3201,7 @@ export default function ContraceptiveDecisionSupportPage() {
                           <MaterialIcon name={st.iconName} className="w-[18px] h-[18px] text-[16px]" />
                           <span className="text-[12px] font-bold">{st.titleText}</span>
                         </div>
-                        <span className="text-[11px] font-bold shrink-0">&gt; 99.9% ผลลัพธ์</span>
+                        <span className="text-[11px] font-bold shrink-0">&gt; 99.0% ผลลัพธ์</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-[12px] py-1 border-y border-[#f8e4eb]">
                         <div>
@@ -2756,7 +3266,7 @@ export default function ContraceptiveDecisionSupportPage() {
                         </div>
                         <div>
                           <span className="text-[#564145] text-[10.5px] block">ประสิทธิภาพ:</span>
-                          <span className="font-bold text-[#16563C]">93% (Typical use)</span>
+                          <span className="font-bold text-[#16563C]">91% (Typical use)</span>
                         </div>
                       </div>
                       <p className="text-[11px] text-[#564145]">
@@ -2866,7 +3376,7 @@ export default function ContraceptiveDecisionSupportPage() {
                         </div>
                         <div>
                           <span className="text-[#564145] text-[10.5px] block">ประสิทธิภาพ:</span>
-                          <span className="font-bold text-[#16563C]">96% (Typical use)</span>
+                          <span className="font-bold text-[#16563C]">94% (Typical use)</span>
                         </div>
                       </div>
                       <p className="text-[11px] text-[#564145]">
@@ -2924,7 +3434,7 @@ export default function ContraceptiveDecisionSupportPage() {
                         </div>
                         <div>
                           <span className="text-[#564145] text-[10.5px] block">ประสิทธิภาพ:</span>
-                          <span className="font-bold text-[#16563C]">&gt; 99.2%</span>
+                          <span className="font-bold text-[#16563C]">&gt; 99% (Typical use)</span>
                         </div>
                       </div>
                       <p className="text-[11px] text-[#564145]">
@@ -2943,6 +3453,21 @@ export default function ContraceptiveDecisionSupportPage() {
                 })()}
               </div>
 
+              {/* NHS Effectiveness Reference */}
+              <div className="bg-white rounded-2xl border border-[#f0dce2] p-3.5 shadow-2xs text-[11px] text-[#564145] leading-relaxed">
+                <strong className="text-[#28161c]">อ้างอิงประสิทธิภาพวิธีคุมกำเนิด:</strong>{' '}
+                National Health Service (NHS). How well contraception works at preventing pregnancy
+                [Internet]. London: NHS; 2024 Jan 31 [cited 2026 Nov 26]. Available from:{' '}
+                <a
+                  className="text-[#9e2d50] underline break-all"
+                  href="https://www.nhs.uk/contraception/choosing-contraception/how-well-it-works-at-preventing-pregnancy/"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  https://www.nhs.uk/contraception/choosing-contraception/how-well-it-works-at-preventing-pregnancy/
+                </a>
+              </div>
+
               {/* Mobile Responsive WHO MEC Factor Breakdown Card */}
               <div className="bg-white rounded-2xl border border-[#f0dce2] p-4 shadow-sm flex flex-col gap-3">
                 <div className="flex items-center gap-2">
@@ -2952,10 +3477,16 @@ export default function ContraceptiveDecisionSupportPage() {
                   </h4>
                 </div>
                 <div className="space-y-2 text-[12px]">
-                  <div className="p-2.5 rounded-xl bg-[#fff7f9] border border-[#f5cbd6] flex items-center justify-between">
+                  <div className="p-2.5 rounded-xl bg-[#fff7f9] border border-[#f5cbd6] flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[#564145]">อายุ ({age} ปี)</span>
-                    <span className="px-2 py-0.5 rounded font-bold bg-[#E7F3ED] text-[#16563C] text-[10.5px]">
-                      {age >= 35 ? 'เฝ้าระวังร่วมกับปัจจัยอื่น' : 'Cat 1 ทุกวิธี'}
+                    <span
+                      className={`px-2 py-0.5 rounded font-bold text-[10.5px] ${
+                        hasAgeCat2
+                          ? 'bg-[#F1F7F9] text-[#1A505D]'
+                          : 'bg-[#E7F3ED] text-[#16563C]'
+                      }`}
+                    >
+                      {hasAgeCat2 ? ageOnlySummaryText : 'Cat 1 ทุกวิธี'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#fff7f9] border border-[#f5cbd6] flex items-center justify-between">
@@ -2964,7 +3495,7 @@ export default function ContraceptiveDecisionSupportPage() {
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded font-bold text-[10.5px] ${
-                        bpIsStage2
+                        bpIsStage2 || (bpIsStage1 && age >= 35)
                           ? 'bg-[#FDF3F3] text-[#8F1D1D]'
                           : bpIsStage1
                           ? 'bg-[#FCF7F0] text-[#7D490D]'
@@ -2973,6 +3504,8 @@ export default function ContraceptiveDecisionSupportPage() {
                     >
                       {bpIsStage2
                         ? 'COC Cat 4 / DMPA Cat 3'
+                        : bpIsStage1 && age >= 35
+                        ? 'COC Cat 3/4 / DMPA Cat 3 (อายุ ≥ 35)'
                         : bpIsStage1
                         ? 'COC Cat 3 / DMPA Cat 2'
                         : 'Cat 1 ทุกวิธี'}
@@ -3229,11 +3762,8 @@ export default function ContraceptiveDecisionSupportPage() {
         </main>
 
         {/* Mobile Medical Footer */}
-        <footer className="w-full text-center py-3 text-[11px] text-[#765660] space-y-1 no-print">
-          <div>สำนักอนามัยการเจริญพันธุ์ กรมอนามัย กระทรวงสาธารณสุข</div>
-          <div className="text-[10px] text-[#897175]">
-            สมุดบันทึกสุขภาพแม่และเด็ก (สมุดสีชมพู) • WHO MEC 6th Ed.
-          </div>
+        <footer className="w-full text-center py-3 text-[11px] text-[#765660] no-print">
+          <div>อ้างอิงเกณฑ์ทางการแพทย์: WHO Medical Eligibility Criteria (WHO MEC), 6th Ed.</div>
         </footer>
       </div>
 

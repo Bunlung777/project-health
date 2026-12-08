@@ -460,6 +460,7 @@ export function WireframeMedicalRecord({
   );
 
   const hasDmComplications =
+    state.dmAgeOver35 ||
     state.dmOver20Years ||
     state.dmVascularDisease ||
     state.dmNephropathy ||
@@ -477,17 +478,20 @@ export function WireframeMedicalRecord({
     comorbidityLabels.push('ปฏิเสธโรคประจำตัว');
   } else {
     if (state.hasHypertension) {
-      const htnVascText = hasHtnVascular ? ' ร่วมกับโรคหลอดเลือด' : '';
+      const htnExtras: string[] = [];
+      if (state.htnAgeOver35) htnExtras.push('อายุ ≥ 35 ปี');
+      if (hasHtnVascular) htnExtras.push('ร่วมกับโรคหลอดเลือด');
+      const htnExtraText = htnExtras.length > 0 ? ` (${htnExtras.join(', ')})` : '';
       comorbidityLabels.push(
         `ความดันโลหิตสูง (${
           state.htnLevel === 'gte_160_90' ? '≥ 160/90 mmHg' : '140–159/90–99 mmHg'
-        }${htnVascText})`
+        })${htnExtraText}`
       );
     }
     if (state.hasDiabetes) {
       comorbidityLabels.push(
         `เบาหวาน (${
-          hasDmComplications ? 'มีภาวะแทรกซ้อนทางหลอดเลือด/เป็นนานเกิน 20 ปี' : 'ไม่มีภาวะแทรกซ้อน'
+          hasDmComplications ? 'อายุ ≥ 35 ปี / มีภาวะแทรกซ้อนทางหลอดเลือด / เป็นนานเกิน 20 ปี' : 'ไม่มีภาวะแทรกซ้อน'
         })`
       );
     }
@@ -510,7 +514,18 @@ export function WireframeMedicalRecord({
     }
     if (state.hasSle) comorbidityLabels.push('โรคพุ่มพวง (SLE)');
     if (state.hasDvt) comorbidityLabels.push('ลิ่มเลือดอุดตันในหลอดเลือดดำลึก (DVT)');
+    if (state.hasIhd) comorbidityLabels.push('เส้นเลือดหัวใจตีบ (IHD)');
     if (state.hasStroke) comorbidityLabels.push('โรคหลอดเลือดสมองตีบ/แตก (Stroke)');
+    if (state.hasVhd) {
+      comorbidityLabels.push(`โรคลิ้นหัวใจ (${THAI_ENUM_LABELS.vhdType[state.vhdType]})`);
+    }
+    if (state.hasGallbladderStone) {
+      comorbidityLabels.push(
+        `โรคนิ่วในถุงน้ำดี (${THAI_ENUM_LABELS.gallbladderStoneType[state.gallbladderStoneType]})`
+      );
+    }
+    if (state.hasThyroidDisorder) comorbidityLabels.push('โรคต่อมไทรอยด์ (Thyroid disorder)');
+    if (state.hasThalassemia) comorbidityLabels.push('โรคเลือดจางธาลัสซีเมีย (Thalassemia)');
     if (state.hasViralHepatitisCarrier) comorbidityLabels.push('พาหะไวรัสตับอักเสบ/ตับอักเสบเรื้อรัง');
     if (state.hasCirrhosis) {
       comorbidityLabels.push(

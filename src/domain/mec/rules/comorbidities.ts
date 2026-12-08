@@ -31,12 +31,15 @@ export function applyComorbidityRules(
       state.htnVascularDvt ||
       state.htnVascularPe;
 
+    const hasHtnAgeOver35 = state.htnAgeOver35 || ageNum >= 35;
+
     if (hasHtnVascular) {
       const vascNames: string[] = [];
       if (state.htnVascularStrokeTia) vascNames.push('โรคหลอดเลือดสมองตีบ/แตก (Stroke/TIA)');
       if (state.htnVascularMiIhd) vascNames.push('โรคกล้ามเนื้อหัวใจขาดเลือด (MI/IHD)');
       if (state.htnVascularDvt) vascNames.push('ลิ่มเลือดอุดตันในหลอดเลือดดำลึก (DVT)');
       if (state.htnVascularPe) vascNames.push('ลิ่มเลือดอุดตันในปอด (PE)');
+      if (hasHtnAgeOver35) vascNames.push('อายุ ≥ 35 ปี');
 
       applyRule(
         'COC',
@@ -68,25 +71,28 @@ export function applyComorbidityRules(
         'ข้อดีมากกว่าความเสี่ยง สามารถใช้ได้ภายใต้การติดตามอาการ'
       );
     } else if (state.htnLevel === 'gte_160_90' || sbpNum >= 160 || dbpNum >= 100) {
+      const htnTitle = hasHtnAgeOver35
+        ? 'ความดันโลหิตสูงระดับรุนแรง (BP ≥ 160/90 mmHg) ร่วมกับอายุ ≥ 35 ปี'
+        : 'ความดันโลหิตสูงระดับรุนแรง (BP ≥ 160/90 mmHg)';
       applyRule(
         'COC',
         4,
         'ส่วนที่ 4: โรคความดันโลหิตสูง (≥ 160/90 mmHg)',
-        'ความดันโลหิตสูงระดับรุนแรง (BP ≥ 160/90 mmHg)',
+        htnTitle,
         'ฮอร์โมนเอสโตรเจนในยาคุมจะส่งผลให้ ความดันโลหิตสูงขึ้นอีก และ ทำให้เลือดแข็งตัวง่ายขึ้น ซึ่งจะไปซ้ำเติมหลอดเลือดที่กำลังมีปัญหา และเพิ่มความเสี่ยงรุนแรงต่อการเกิด เส้นเลือดสมองตีบ/แตก หรือ หัวใจวายเฉียบพลัน ได้'
       );
       applyRule(
         'POP',
         2,
         'ส่วนที่ 4: โรคความดันโลหิตสูง (≥ 160/90 mmHg)',
-        'ความดันโลหิตสูงระดับรุนแรง (BP ≥ 160/90 mmHg)',
+        htnTitle,
         'ใช้ได้ปลอดภัยแต่ต้องติดตามระดับความดันโลหิตอย่างใกล้ชิด'
       );
       applyRule(
         'DMPA',
         3,
         'ส่วนที่ 4: โรคความดันโลหิตสูง (≥ 160/90 mmHg)',
-        'ความดันโลหิตสูงระดับรุนแรง (BP ≥ 160/90 mmHg)',
+        htnTitle,
         'ความดันโลหิตสูง ≥ 160/90 mmHg ไม่แนะนำให้ฉีด DMPA ก่อนควบคุมความดันโลหิต',
         'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
       );
@@ -94,11 +100,44 @@ export function applyComorbidityRules(
         'IMPLANT',
         2,
         'ส่วนที่ 4: โรคความดันโลหิตสูง (≥ 160/90 mmHg)',
-        'ความดันโลหิตสูงระดับรุนแรง (BP ≥ 160/90 mmHg)',
+        htnTitle,
         'ใช้ได้ปลอดภัยแต่ต้องติดตามระดับความดันโลหิตอย่างใกล้ชิด'
       );
+    } else if (hasHtnAgeOver35) {
+      const htnAgeTitle = 'ความดันโลหิตสูงร่วมกับอายุ ≥ 35 ปี (ไม่ว่าความดันจะเท่าไหร่ก็ตาม)';
+      const htnAgeReason =
+        'ผู้ที่เป็นความดันโลหิตสูงร่วมกับอายุ 35 ปีขึ้นไป มีความเสี่ยงต่อโรคหลอดเลือดสมองตีบ/แตกและโรคหลอดเลือดหัวใจสูงขึ้นอย่างมีนัยสำคัญ ฮอร์โมนเอสโตรเจนในยาคุมรวมจะยิ่งเพิ่มความดันและกระตุ้นการแข็งตัวของเลือด จึงห้ามใช้ที่ รพ.สต. (COC 3/4)';
+      applyRule(
+        'COC',
+        4,
+        'ส่วนที่ 4: โรคความดันโลหิตสูงร่วมกับอายุ ≥ 35 ปี',
+        htnAgeTitle,
+        htnAgeReason
+      );
+      applyRule(
+        'POP',
+        2,
+        'ส่วนที่ 4: โรคความดันโลหิตสูงร่วมกับอายุ ≥ 35 ปี',
+        htnAgeTitle,
+        'ใช้ได้ภายใต้การติดตามระดับความดันโลหิตและปัจจัยเสี่ยงทางหลอดเลือดอย่างสม่ำเสมอ'
+      );
+      applyRule(
+        'DMPA',
+        3,
+        'ส่วนที่ 4: โรคความดันโลหิตสูงร่วมกับอายุ ≥ 35 ปี',
+        htnAgeTitle,
+        'ความดันโลหิตสูงร่วมกับอายุ ≥ 35 ปี ไม่แนะนำให้ใช้ยาฉีด DMPA ก่อนได้รับการประเมินจากแพทย์',
+        'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+      );
+      applyRule(
+        'IMPLANT',
+        2,
+        'ส่วนที่ 4: โรคความดันโลหิตสูงร่วมกับอายุ ≥ 35 ปี',
+        htnAgeTitle,
+        'ใช้ได้ภายใต้การติดตามระดับความดันโลหิตอย่างสม่ำเสมอ'
+      );
     } else {
-      // BP < 160/90 (SBP 140-159 or DBP 90-99)
+      // BP < 160/90 (SBP 140-159 or DBP 90-99) and Age < 35
       applyRule(
         'COC',
         3,
@@ -117,11 +156,12 @@ export function applyComorbidityRules(
     }
   }
 
-  // 2. Diabetes Mellitus (DM) — evaluate complication flags + DVT/Stroke vascular cross-check (PDF Page 9 & 12)
+  // 2. Diabetes Mellitus (DM) — evaluate complication flags + age >= 35 + DVT/Stroke/IHD vascular cross-check
   if (state.hasDiabetes) {
     const dmCompList: string[] = [];
+    if (state.dmAgeOver35 || ageNum >= 35) dmCompList.push('อายุ ≥ 35 ปี');
     if (state.dmOver20Years) dmCompList.push('เป็นเบาหวานเกิน 20 ปี');
-    if (state.dmVascularDisease || state.hasDvt || state.hasStroke) {
+    if (state.dmVascularDisease || state.hasDvt || state.hasStroke || state.hasIhd) {
       dmCompList.push('มีโรคร่วมหลอดเลือด (Vascular disease)');
     }
     if (state.dmNephropathy) dmCompList.push('ภาวะไตเสื่อม/ไตวาย (Nephropathy)');
@@ -314,8 +354,9 @@ export function applyComorbidityRules(
         'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
       );
     } else if (
-      state.migraineType === 'without_aura_lt_35' ||
-      (ageNum < 35 && state.migraineType !== 'without_aura_gte_35')
+      typeof state.age === 'number'
+        ? ageNum < 35
+        : state.migraineType === 'without_aura_lt_35'
     ) {
       applyRule(
         'COC',
@@ -410,6 +451,43 @@ export function applyComorbidityRules(
     );
   }
 
+  // 7.5 Ischemic Heart Disease (IHD)
+  if (state.hasIhd) {
+    const ihdReason =
+      'ฮอร์โมนในยาคุมรวม กระตุ้นการแข็งตัวของเลือดและทำให้เลือดข้นแข็งตัวง่าย เพิ่มความเสี่ยงต่อการเกิด IHD ซ้ำสูงขึ้นอย่างมาก';
+    applyRule(
+      'COC',
+      4,
+      'ส่วนที่ 4: โรคเส้นเลือดหัวใจตีบ/อุดตัน (IHD)',
+      'โรคเส้นเลือดหัวใจตีบ/อุดตัน (Ischemic heart disease: IHD) (กำลังเป็นอยู่/มีประวัติเคยเป็น)',
+      ihdReason
+    );
+    applyRule(
+      'POP',
+      3,
+      'ส่วนที่ 4: โรคเส้นเลือดหัวใจตีบ/อุดตัน (IHD)',
+      'โรคเส้นเลือดหัวใจตีบ/อุดตัน (Ischemic heart disease: IHD)',
+      'ผู้ที่เป็นหรือมีประวัติโรคเส้นเลือดหัวใจตีบ/อุดตัน ควรปรึกษาแพทย์ก่อนใช้ฮอร์โมนเดี่ยว (POP)',
+      'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+    );
+    applyRule(
+      'DMPA',
+      3,
+      'ส่วนที่ 4: โรคเส้นเลือดหัวใจตีบ/อุดตัน (IHD)',
+      'โรคเส้นเลือดหัวใจตีบ/อุดตัน (Ischemic heart disease: IHD)',
+      'ผู้ที่เป็นหรือมีประวัติโรคเส้นเลือดหัวใจตีบ/อุดตัน ไม่แนะนำให้ใช้ยาฉีด DMPA โดยไม่ปรึกษาแพทย์',
+      'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+    );
+    applyRule(
+      'IMPLANT',
+      3,
+      'ส่วนที่ 4: โรคเส้นเลือดหัวใจตีบ/อุดตัน (IHD)',
+      'โรคเส้นเลือดหัวใจตีบ/อุดตัน (Ischemic heart disease: IHD)',
+      'ผู้ที่เป็นหรือมีประวัติโรคเส้นเลือดหัวใจตีบ/อุดตัน ควรปรึกษาแพทย์ก่อนใช้ยาฝังคุมกำเนิด (Implant)',
+      'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+    );
+  }
+
   // 8. Stroke
   if (state.hasStroke) {
     const strokeReason =
@@ -477,7 +555,7 @@ export function applyComorbidityRules(
         cirrReason,
         'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
       );
-    } else if (state.cirrhosisSeverity === 'unknown') {
+    } else if (state.cirrhosisSeverity === 'unknown' || state.cirrhosisSeverity === '') {
       const unkReason =
         'ผู้รับบริการมีประวัติโรคตับแข็งแต่ไม่ทราบระดับความรุนแรง จำเป็นต้องประเมินการทำงานของตับก่อนใช้ฮอร์โมน';
       applyRule(
@@ -520,7 +598,7 @@ export function applyComorbidityRules(
 
   // 11. Breast Disease / Mass
   if (state.hasBreastDisease) {
-    if (state.breastDiseaseType === 'undiagnosed_mass') {
+    if (state.breastDiseaseType === 'undiagnosed_mass' || state.breastDiseaseType === '') {
       const massReason =
         'ก้อนเนื้อที่เต้านมยังไม่ได้รับการวินิจฉัย สามารถเริ่มใช้ได้แต่ควรส่งตรวจวินิจฉัยก้อนเนื้อเต้านมให้ชัดเจนควบคู่กัน';
       applyRule('COC', 2, 'ส่วนที่ 4: โรคก้อนเนื้อที่เต้านม', 'ก้อนเนื้อที่เต้านมที่ยังไม่ได้รับการวินิจฉัย', massReason);
@@ -565,7 +643,7 @@ export function applyComorbidityRules(
         'รับประทานยากันชักกลุ่มกระตุ้นเอนไซม์ตับ',
         'ยากันชักอาจลดระดับฮอร์โมนของยาฝังได้เล็กน้อย ใช้ได้แต่ควรระมัดระวัง หรือพิจารณา DMPA / Cu-IUD ซึ่งไม่ถูกรบกวนฤทธิ์ยา'
       );
-    } else if (state.epilepsyDrugType === 'unknown') {
+    } else if (state.epilepsyDrugType === 'unknown' || state.epilepsyDrugType === '') {
       const unkEpi = 'ผู้รับบริการเป็นโรคลมชักแต่ไม่ทราบชื่อยากันชักที่รับประทานอยู่';
       applyRule(
         'COC',
@@ -616,6 +694,112 @@ export function applyComorbidityRules(
       'ส่วนที่ 4: ยารักษาวัณโรค (Rifampicin)',
       'กำลังรับประทานยารักษาวัณโรค (Rifampicin)',
       'ยา Rifampicin อาจลดประสิทธิภาพของยาฝังเล็กน้อย แนะนำให้ใช้วิธีสำรองร่วมด้วย หรือพิจารณา DMPA / Cu-IUD'
+    );
+  }
+
+  // 14. Valvular Heart Disease (VHD)
+  if (state.hasVhd) {
+    if (state.vhdType === 'uncomplicated') {
+      applyRule(
+        'COC',
+        2,
+        'ส่วนที่ 4: โรคลิ้นหัวใจ (VHD)',
+        'โรคลิ้นหัวใจชนิดไม่มีภาวะแทรกซ้อน (Uncomplicated VHD)',
+        'สามารถใช้ยาคุมชนิดฮอร์โมนรวมได้โดยควรติดตามอาการทางระบบหัวใจและหลอดเลือดเป็นระยะ'
+      );
+    } else if (state.vhdType === 'complicated') {
+      applyRule(
+        'COC',
+        4,
+        'ส่วนที่ 4: โรคลิ้นหัวใจ (VHD)',
+        'โรคลิ้นหัวใจชนิดมีภาวะแทรกซ้อน (Complicated VHD)',
+        'ฮอร์โมนในยาคุมรวม สามารถทำให้เกิดภาวะเลือดแข็งตัวง่ายซึ่งเป็นการเพิ่มความเสี่ยงซ้ำซ้อนจนอาจเป็นอันตรายถึงชีวิตได้'
+      );
+      applyRule(
+        'CU_IUD',
+        2,
+        'ส่วนที่ 4: โรคลิ้นหัวใจ (VHD)',
+        'โรคลิ้นหัวใจชนิดมีภาวะแทรกซ้อน (Complicated VHD)',
+        'สามารถใช้ห่วงอนามัยทองแดงได้ แต่ควรพิจารณาให้ยาปฏิชีวนะป้องกันการติดเชื้อเยื่อบุหัวใจตามแนวทางเวชปฏิบัติและติดตามผล'
+      );
+    } else {
+      // unknown
+      const unkVhdReason =
+        'ผู้รับบริการมีประวัติโรคลิ้นหัวใจแต่ไม่ทราบชนิด (มีหรือไม่มีภาวะแทรกซ้อน) จำเป็นต้องได้รับการประเมินจากแพทย์ก่อนพิจารณาใช้ยาคุมชนิดฮอร์โมนรวม';
+      applyRule(
+        'COC',
+        3,
+        'ส่วนที่ 4: โรคลิ้นหัวใจ (ไม่ทราบชนิด)',
+        'โรคลิ้นหัวใจ (VHD - ไม่ทราบชนิด)',
+        unkVhdReason,
+        'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+      );
+      applyRule(
+        'CU_IUD',
+        2,
+        'ส่วนที่ 4: โรคลิ้นหัวใจ (ไม่ทราบชนิด)',
+        'โรคลิ้นหัวใจ (VHD - ไม่ทราบชนิด)',
+        'ยังไม่ทราบชนิดของโรคลิ้นหัวใจ หากพิจารณาใส่ห่วงอนามัยควรติดตามอาการและประเมินความเสี่ยงร่วมด้วย'
+      );
+      globalClinicalAlerts.push(
+        'โรคลิ้นหัวใจ (ไม่ทราบชนิด): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+      );
+    }
+  }
+
+  // 15. Gallbladder Stone (นิ่วในถุงน้ำดี)
+  if (state.hasGallbladderStone) {
+    if (state.gallbladderStoneType === 'medically_treated') {
+      const gbMedReason =
+        'โรคนิ่วในถุงน้ำดีที่รักษาด้วยยาหรือยังไม่ได้ผ่าตัดถุงน้ำดี ฮอร์โมนเอสโตรเจนในยาคุมรวมอาจกระตุ้นให้อาการกำเริบหรือเพิ่มความเสี่ยงภาวะถุงน้ำดีอักเสบได้ จึงไม่แนะนำให้ใช้';
+      applyRule(
+        'COC',
+        3,
+        'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี',
+        'โรคนิ่วในถุงน้ำดี (รักษาด้วยยา/ยังไม่ได้ผ่าตัดถุงน้ำดี)',
+        gbMedReason,
+        'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+      );
+      applyRule('POP', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี', 'โรคนิ่วในถุงน้ำดี (รักษาด้วยยา/ยังไม่ได้ผ่าตัด)', 'ใช้ได้โดยติดตามอาการปวดท้องหรืออาการของถุงน้ำดี');
+      applyRule('DMPA', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี', 'โรคนิ่วในถุงน้ำดี (รักษาด้วยยา/ยังไม่ได้ผ่าตัด)', 'ใช้ได้โดยติดตามอาการปวดท้องหรืออาการของถุงน้ำดี');
+      applyRule('IMPLANT', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี', 'โรคนิ่วในถุงน้ำดี (รักษาด้วยยา/ยังไม่ได้ผ่าตัด)', 'ใช้ได้โดยติดตามอาการปวดท้องหรืออาการของถุงน้ำดี');
+    } else if (state.gallbladderStoneType === 'cholecystectomy') {
+      const gbSurgReason = 'ผู้รับบริการได้รับการผ่าตัดถุงน้ำดี (Cholecystectomy) แล้ว สามารถใช้ได้อย่างปลอดภัยโดยควรติดตามอาการทั่วไป';
+      applyRule('COC', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี', 'โรคนิ่วในถุงน้ำดี (ผ่าตัดถุงน้ำดีแล้ว)', gbSurgReason);
+      applyRule('POP', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี', 'โรคนิ่วในถุงน้ำดี (ผ่าตัดถุงน้ำดีแล้ว)', gbSurgReason);
+      applyRule('DMPA', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี', 'โรคนิ่วในถุงน้ำดี (ผ่าตัดถุงน้ำดีแล้ว)', gbSurgReason);
+      applyRule('IMPLANT', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี', 'โรคนิ่วในถุงน้ำดี (ผ่าตัดถุงน้ำดีแล้ว)', gbSurgReason);
+    } else {
+      // unknown or unselected fallback
+      const gbUnkReason =
+        'ผู้รับบริการมีประวัติโรคนิ่วในถุงน้ำดีแต่ไม่ทราบประวัติการรักษา/การผ่าตัด จำเป็นต้องส่งต่อปรึกษาแพทย์ก่อนพิจารณาใช้ยาคุมชนิดฮอร์โมนรวม';
+      applyRule(
+        'COC',
+        3,
+        'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี (ไม่ทราบ)',
+        'โรคนิ่วในถุงน้ำดี (ไม่ทราบแนวทางการรักษา)',
+        gbUnkReason,
+        'ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+      );
+      applyRule('POP', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี (ไม่ทราบ)', 'โรคนิ่วในถุงน้ำดี (ไม่ทราบแนวทางการรักษา)', 'ใช้ได้ภายใต้การติดตามอาการ');
+      applyRule('DMPA', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี (ไม่ทราบ)', 'โรคนิ่วในถุงน้ำดี (ไม่ทราบแนวทางการรักษา)', 'ใช้ได้ภายใต้การติดตามอาการ');
+      applyRule('IMPLANT', 2, 'ส่วนที่ 4: โรคนิ่วในถุงน้ำดี (ไม่ทราบ)', 'โรคนิ่วในถุงน้ำดี (ไม่ทราบแนวทางการรักษา)', 'ใช้ได้ภายใต้การติดตามอาการ');
+      globalClinicalAlerts.push(
+        'โรคนิ่วในถุงน้ำดี (ไม่ทราบ): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)'
+      );
+    }
+  }
+
+  // 16. Thyroid Disorder (simple goiter / hyperthyroid / hypothyroid) -> All CAT 1 (no downgrade needed)
+
+  // 17. Thalassemia -> COC(1) POP(1) DMPA(1) Implant(1) Cu-IUD(2)
+  if (state.hasThalassemia) {
+    applyRule(
+      'CU_IUD',
+      2,
+      'ส่วนที่ 4: โรคเลือดจางธาลัสซีเมีย (Thalassemia)',
+      'โรคเลือดจางธาลัสซีเมีย (Thalassemia)',
+      'ห่วงอนามัยทองแดงอาจทำให้ปริมาณเลือดประจำเดือนเพิ่มขึ้นและส่งผลต่อภาวะซีด สามารถใช้ได้แต่ควรติดตามความเข้มข้นของเลือดและอาการซีดเป็นระยะ'
     );
   }
 }

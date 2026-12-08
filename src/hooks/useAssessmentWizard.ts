@@ -63,16 +63,24 @@ function synchronizeCrossStepState(next: PatientAssessmentState): PatientAssessm
     }
   }
 
-  // 3. Sync Migraine Aura flag from Step 3
+  // 3. Sync Migraine Aura flag from Step 3 & lock non-aura Migraine age (< 35 vs >= 35) to Step 1 age
   if (synced.redFlagMigraineAura && !synced.redFlagNone) {
     synced.hasMigraine = true;
     synced.migraineType = 'with_aura';
+  } else if (synced.migraineType !== 'with_aura' && typeof synced.age === 'number') {
+    synced.migraineType = ageNum >= 35 ? 'without_aura_gte_35' : 'without_aura_lt_35';
   }
+
+  // 3.5 Lock all "อายุ ≥ 35 ปี" checkboxes across Step 4 strictly to Step 1 age
+  const isAgeOver35 = typeof synced.age === 'number' && ageNum >= 35;
+  synced.htnAgeOver35 = isAgeOver35;
+  synced.dmAgeOver35 = isAgeOver35;
+  synced.dlpAgeOver35 = isAgeOver35;
 
   // 4. Sync Dyslipidemia "ไม่มีภาวะ/โรคร่วม" checkbox state with its 4 risk flags
   const hasDlpRisk =
     synced.dlpAgeOver35 ||
-    ageNum >= 35 ||
+    isAgeOver35 ||
     synced.dlpDiabetes ||
     synced.hasDiabetes ||
     synced.dlpHypertension ||
@@ -84,11 +92,12 @@ function synchronizeCrossStepState(next: PatientAssessmentState): PatientAssessm
 
   synced.dlpNoRiskFactors = !hasDlpRisk;
 
-  // 5. Sync Diabetes complications with "ไม่มีภาวะ/โรคร่วม" (including DVT / Stroke cross-check per PDF Page 12)
-  if (synced.hasDiabetes && (synced.hasDvt || synced.hasStroke)) {
+  // 5. Sync Diabetes complications with "ไม่มีภาวะ/โรคร่วม" (including age >= 35 and DVT/IHD/Stroke cross-check)
+  if (synced.hasDiabetes && (synced.hasDvt || synced.hasIhd || synced.hasStroke)) {
     synced.dmVascularDisease = true;
   }
   const hasDmComp =
+    synced.dmAgeOver35 ||
     synced.dmOver20Years ||
     synced.dmVascularDisease ||
     synced.dmNephropathy ||
@@ -130,7 +139,12 @@ export function useAssessmentWizard() {
           'hasMigraine',
           'hasSle',
           'hasDvt',
+          'hasIhd',
           'hasStroke',
+          'hasVhd',
+          'hasGallbladderStone',
+          'hasThyroidDisorder',
+          'hasThalassemia',
           'hasViralHepatitisCarrier',
           'hasCirrhosis',
           'hasBreastDisease',
@@ -149,15 +163,27 @@ export function useAssessmentWizard() {
           updated.hasMigraine = false;
           updated.hasSle = false;
           updated.hasDvt = false;
+          updated.hasIhd = false;
           updated.hasStroke = false;
+          updated.hasVhd = false;
+          updated.vhdType = '';
+          updated.hasGallbladderStone = false;
+          updated.gallbladderStoneType = '';
+          updated.hasThyroidDisorder = false;
+          updated.hasThalassemia = false;
           updated.hasViralHepatitisCarrier = false;
           updated.hasCirrhosis = false;
+          updated.cirrhosisSeverity = '';
           updated.hasBreastDisease = false;
+          updated.breastDiseaseType = '';
           updated.hasEpilepsy = false;
+          updated.epilepsyDrugType = '';
           updated.hasRifampicin = false;
         }
         if (key === 'age') {
           const nextAge = typeof updated.age === 'number' ? updated.age : 0;
+          updated.htnAgeOver35 = nextAge >= 35;
+          updated.dmAgeOver35 = nextAge >= 35;
           updated.dlpAgeOver35 = nextAge >= 35;
           if (updated.migraineType !== 'with_aura') {
             updated.migraineType = nextAge >= 35 ? 'without_aura_gte_35' : 'without_aura_lt_35';
