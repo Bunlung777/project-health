@@ -85,17 +85,6 @@ export function Step4Comorbidities({
     setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const allOpen = GROUP_META.every((g) => openGroups[g.key]);
-  const toggleAllGroups = () => {
-    const next = !allOpen;
-    setOpenGroups({
-      cardio: next,
-      metabolic: next,
-      hepatic_breast: next,
-      neuro_meds: next,
-    });
-  };
-
   const diseases: DiseaseEntry[] = [
     /* ===================== GROUP 1: CARDIO ===================== */
     {
@@ -1672,15 +1661,6 @@ export function Step4Comorbidities({
               </button>
             )}
           </div>
-          {!isSearching && (
-            <button
-              type="button"
-              onClick={toggleAllGroups}
-              className="h-10 px-3 rounded-xl border border-[#ebd9df] bg-[#fcf8f9] hover:bg-[#fff0f3] text-[#765660] hover:text-[#9e2d50] text-[12px] font-semibold transition-colors shrink-0 cursor-pointer"
-            >
-              {allOpen ? 'ยุบทุกหมวด' : 'ขยายทุกหมวด'}
-            </button>
-          )}
         </div>
 
         {/* Categorized Disease Accordions (or Flat Search Results) */}
