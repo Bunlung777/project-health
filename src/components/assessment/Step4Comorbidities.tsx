@@ -510,13 +510,8 @@ export function Step4Comorbidities({
                 <ClinicalDisclosure
                   tone="warning"
                   summary={
-                    <div className="space-y-1">
-                      <div className="font-bold">
-                        ผลประเมิน: COC(3) POP(1) DMPA(1) Implant(1) Cu-IUD(2)
-                      </div>
-                      <div className="font-semibold text-[#9e2d50]">
-                        แจ้งเตือน: ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
-                      </div>
+                    <div className="font-bold">
+                      แจ้งเตือน: ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                     </div>
                   }
                 />
@@ -1086,7 +1081,7 @@ export function Step4Comorbidities({
                     val: 'cholecystectomy' as const,
                     l: 'รักษาด้วยการผ่าตัดถุงน้ำดี (Cholecystectomy)',
                   },
-                  { val: 'unknown' as const, l: 'ไม่ทราบ' },
+                  { val: 'unknown' as const, l: 'ไม่ทราบชนิด' },
                 ].map((gb) => (
                   <label key={gb.val} className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -1134,13 +1129,8 @@ export function Step4Comorbidities({
                 <ClinicalDisclosure
                   tone="warning"
                   summary={
-                    <div className="space-y-1">
-                      <div className="font-bold">
-                        ผลประเมิน: COC(3) POP(2) DMPA(2) Implant(2) Cu-IUD(1)
-                      </div>
-                      <div className="font-semibold text-[#9e2d50]">
-                        แจ้งเตือน: ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
-                      </div>
+                    <div className="font-bold">
+                      แจ้งเตือน: ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                     </div>
                   }
                 />
