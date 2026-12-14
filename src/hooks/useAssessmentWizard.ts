@@ -67,6 +67,7 @@ function synchronizeCrossStepState(next: PatientAssessmentState): PatientAssessm
   if (synced.redFlagMigraineAura && !synced.redFlagNone) {
     synced.hasMigraine = true;
     synced.migraineType = 'with_aura';
+    synced.noComorbidities = false;
   } else if (synced.migraineType !== 'with_aura' && typeof synced.age === 'number') {
     synced.migraineType = ageNum >= 35 ? 'without_aura_gte_35' : 'without_aura_lt_35';
   }
