@@ -348,59 +348,96 @@ export default function ContraceptiveDecisionSupportPage() {
 
   return (
     <div className="bg-[#F4F5F7] text-[#1B212A] antialiased min-h-screen flex flex-col pb-24">
-      {/* Top Clinical Header with Preserved Original Pink Brand Identity */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E2E6EC] no-print">
-        <div className="h-[3px] w-full bg-[#9E2D50]" />
-        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[8px] bg-[#9E2D50] text-white flex items-center justify-center shrink-0">
-              <MaterialIcon name="local_hospital" className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-[15px] sm:text-[16.5px] font-bold text-[#1B212A] truncate leading-tight">
-                  <span className="sm:hidden">คุมกำเนิด รพ.สต.</span>
-                  <span className="hidden sm:inline">ระบบสนับสนุนการตัดสินใจเลือกวิธีคุมกำเนิด</span>
-                </h1>
-                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-[5px] text-[11px] font-semibold bg-[#FDF5F7] text-[#9E2D50] border border-[#E3B8C5] shrink-0">
-                  รพ.สต.
-                </span>
+      {/* Unified Sticky Clinical Header + Stepper */}
+      <div className="sticky top-0 z-40 no-print">
+        <header className="bg-white border-b border-[#E2E6EC]">
+          <div className="h-[3px] w-full bg-[#9E2D50]" />
+          <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-4">
+            {/* Partner Logos + System Identity */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5 min-w-0">
+              <div className="flex items-center gap-2.5 shrink-0">
+                <img
+                  src="/images/logo-loei-hospital.png"
+                  alt="โรงพยาบาลเลย กระทรวงสาธารณสุข"
+                  width={227}
+                  height={62}
+                  className="h-7 sm:h-8 w-auto object-contain"
+                />
+                <span className="w-px h-6 bg-[#E2E6EC] shrink-0" aria-hidden="true" />
+                <img
+                  src="/images/logo-lru.png"
+                  alt="มหาวิทยาลัยราชภัฏเลย"
+                  width={418}
+                  height={98}
+                  className="h-7 sm:h-8 w-auto object-contain"
+                />
               </div>
-              <p className="text-[12px] text-[#4E5968] truncate leading-tight mt-0.5">
-                <span className="sm:hidden">WHO MEC 6th Edition</span>
-                <span className="hidden sm:inline">หน่วยบริการปฐมภูมิ · WHO MEC 6th Edition</span>
-              </p>
+
+              <span className="hidden sm:block w-px h-8 bg-[#E2E6EC] shrink-0" aria-hidden="true" />
+
+              <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-[14.5px] sm:text-[15.5px] font-bold text-[#1B212A] truncate leading-tight">
+                      ระบบสนับสนุนการตัดสินใจเลือกวิธีคุมกำเนิด
+                    </h1>
+                    <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-[5px] text-[11px] font-semibold bg-[#FDF5F7] text-[#9E2D50] border border-[#E3B8C5] shrink-0">
+                      รพ.สต.
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12px] text-[#4E5968] truncate leading-tight mt-0.5">
+                    หน่วยบริการปฐมภูมิ · WHO MEC 6th Edition
+                  </p>
+                </div>
+
+                {/* Mobile/Tablet Action Controls inline with title */}
+                <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+                  <button
+                    className="clinical-btn-secondary h-8 px-2.5 text-[12px]"
+                    onClick={() => setShowResetConfirm(true)}
+                    title="เริ่มประเมินเคสใหม่"
+                    type="button"
+                  >
+                    <MaterialIcon name="restart_alt" className="w-4 h-4 text-[#4E5968]" />
+                    <span className="hidden sm:inline">เคสใหม่</span>
+                  </button>
+                  <button
+                    className="clinical-btn-pink-subtle h-8 px-2.5 text-[12px]"
+                    onClick={() => setShowStandardRef(true)}
+                    type="button"
+                  >
+                    <MaterialIcon name="menu_book" className="w-4 h-4" />
+                    <span>MEC</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop Action Controls */}
+            <div className="hidden lg:flex items-center gap-2 shrink-0">
+              <button
+                className="clinical-btn-secondary h-9 px-3 text-[12.5px]"
+                onClick={() => setShowResetConfirm(true)}
+                title="เริ่มประเมินเคสใหม่"
+                type="button"
+              >
+                <MaterialIcon name="restart_alt" className="w-4 h-4 text-[#4E5968]" />
+                <span>เคสใหม่</span>
+              </button>
+              <button
+                className="clinical-btn-pink-subtle h-9 px-3 text-[12.5px]"
+                onClick={() => setShowStandardRef(true)}
+                type="button"
+              >
+                <MaterialIcon name="menu_book" className="w-4 h-4" />
+                <span>เกณฑ์ WHO MEC</span>
+              </button>
             </div>
           </div>
+        </header>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              className="clinical-btn-secondary h-9 px-3 text-[12.5px]"
-              onClick={() => setShowResetConfirm(true)}
-              title="เริ่มประเมินเคสใหม่"
-              type="button"
-            >
-              <MaterialIcon name="restart_alt" className="w-4 h-4 text-[#4E5968]" />
-              <span className="hidden sm:inline">เคสใหม่</span>
-            </button>
-            <button
-              className="clinical-btn-pink-subtle h-9 px-3 text-[12.5px]"
-              onClick={() => setShowStandardRef(true)}
-              type="button"
-            >
-              <MaterialIcon name="menu_book" className="w-4 h-4" />
-              <span className="sm:hidden">MEC</span>
-              <span className="hidden sm:inline">เกณฑ์ WHO MEC</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Structured Clinical Stepper Navigation */}
-      <nav
-        aria-label="ขั้นตอนการประเมิน"
-        className="w-full bg-white border-b border-[#E2E6EC] sticky top-[59px] z-30 no-print"
-      >
+        {/* Structured Clinical Stepper Navigation */}
+        <nav aria-label="ขั้นตอนการประเมิน" className="w-full bg-white border-b border-[#E2E6EC]">
         <div className="max-w-6xl mx-auto px-3 sm:px-4">
           <div className="relative flex items-center">
             {canScrollLeft && (
@@ -489,7 +526,8 @@ export default function ContraceptiveDecisionSupportPage() {
             )}
           </div>
         </div>
-      </nav>
+        </nav>
+      </div>
 
       {/* Main Responsive Workspace: 1-Col Mobile/Tablet, 2-Col Desktop (lg+) */}
       <div className="w-full max-w-6xl mx-auto px-4 pt-5 flex flex-col gap-4 flex-1">
@@ -2105,11 +2143,30 @@ export default function ContraceptiveDecisionSupportPage() {
 
                   {/* Formal Printable Medical Record Card */}
                   <div className="font-record rounded-[8px] border border-[#CBD2DC] p-5 bg-white space-y-4 text-[13.5px] print-container">
-                    <div className="flex justify-between items-center pb-3 border-b border-[#E2E6EC]">
-                      <strong className="text-[15.5px] text-[#1B212A]">
-                        แบบบันทึกการส่งมอบบริการวางแผนครอบครัว
-                      </strong>
-                      <span className="text-[12px] text-[#4E5968] font-medium bg-[#F8F9FB] border border-[#E2E6EC] px-2.5 py-0.5 rounded-[5px]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2E6EC]">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src="/images/logo-loei-hospital.png"
+                            alt="โรงพยาบาลเลย กระทรวงสาธารณสุข"
+                            width={227}
+                            height={62}
+                            className="h-7 w-auto object-contain"
+                          />
+                          <span className="w-px h-5 bg-[#E2E6EC]" aria-hidden="true" />
+                          <img
+                            src="/images/logo-lru.png"
+                            alt="มหาวิทยาลัยราชภัฏเลย"
+                            width={418}
+                            height={98}
+                            className="h-7 w-auto object-contain"
+                          />
+                        </div>
+                        <strong className="text-[15.5px] text-[#1B212A] block">
+                          แบบบันทึกการส่งมอบบริการวางแผนครอบครัว
+                        </strong>
+                      </div>
+                      <span className="text-[12px] text-[#4E5968] font-medium bg-[#F8F9FB] border border-[#E2E6EC] px-2.5 py-0.5 rounded-[5px] shrink-0">
                         สปสช.-รพ.สต.-FP01
                       </span>
                     </div>
