@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ContraceptiveMethodId,
   FullMecEvaluation,
@@ -212,20 +212,21 @@ function SummaryMetricGrid({
 }
 
 /**
- * Always-open, high-emphasis patient clinical summary banner for Mobile & Tablet (< lg).
+ * Collapsible, high-emphasis patient clinical summary bar for Mobile & Tablet (< lg).
  */
 export function MobileSummaryBar({
   currentStep,
   state,
   metrics,
 }: Pick<PatientSummaryProps, 'currentStep' | 'state' | 'metrics'>) {
-  const { bpIsStage1, bpIsStage2, rfChecked, anyPreg } = metrics;
+  const [expanded, setExpanded] = useState(false);
+  const { age, bmi, sbp, dbp, bpIsStage1, bpIsStage2, rfChecked, anyPreg } = metrics;
 
   const hasUrgentAlert =
     rfChecked || bpIsStage2 || (currentStep > 1 && !anyPreg && state.uptResult === 'positive');
   const hasCautionAlert =
     !hasUrgentAlert &&
-    (bpIsStage1 || metrics.bmi >= 30 || state.smokingStatus === 'smoker' || metrics.age >= 35);
+    (bpIsStage1 || bmi >= 30 || state.smokingStatus === 'smoker' || age >= 35);
 
   return (
     <section
@@ -238,17 +239,20 @@ export function MobileSummaryBar({
           : 'border-[#E3B8C5] bg-white'
       }`}
     >
-      {/* Emphasized Header Strip */}
-      <div
-        className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 ${
+      {/* Collapsible Emphasized Header Strip */}
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+        className={`w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
           hasUrgentAlert
-            ? 'bg-[#FEF2F2] border-[#FCA5A5]'
+            ? 'bg-[#FEF2F2] hover:bg-[#FEE2E2]/80'
             : hasCautionAlert
-            ? 'bg-[#FFF7ED] border-[#FDBA74]'
-            : 'bg-[#FDF5F7] border-[#E3B8C5]'
+            ? 'bg-[#FFF7ED] hover:bg-[#FFEDD5]/80'
+            : 'bg-[#FDF5F7] hover:bg-[#F8E9EE]/80'
         }`}
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <div
             className={`w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0 ${
               hasUrgentAlert
@@ -260,16 +264,8 @@ export function MobileSummaryBar({
           >
             <MaterialIcon name="badge" className="w-3.5 h-3.5" />
           </div>
-          <span
-            className={`text-[13.5px] font-bold leading-snug ${
-              hasUrgentAlert
-                ? 'text-[#991B1B]'
-                : hasCautionAlert
-                ? 'text-[#9A3412]'
-                : 'text-[#9E2D50]'
-            }`}
-          >
-            สรุปสัญญาณชีพและคัดกรองเบื้องต้น
+          <span className="text-[13px] font-bold text-[#1B212A] tabular-nums">
+            อายุ {age} ปี · BMI {bmi.toFixed(1)} · BP {sbp}/{dbp}
           </span>
           {rfChecked && (
             <span className="px-2 py-0.5 rounded-[5px] text-[11px] font-bold bg-[#991B1B] text-white">
@@ -292,15 +288,43 @@ export function MobileSummaryBar({
             )}
         </div>
 
-        <span className="text-[12px] font-semibold text-[#4E5968] bg-white/90 border border-[#E2E6EC] px-2.5 py-0.5 rounded-[6px] shrink-0">
-          ผู้ประเมิน: พว. ชนิดา
-        </span>
-      </div>
+        <div
+          className={`flex items-center gap-1 shrink-0 text-[12px] font-semibold ${
+            hasUrgentAlert
+              ? 'text-[#991B1B]'
+              : hasCautionAlert
+              ? 'text-[#9A3412]'
+              : 'text-[#9E2D50]'
+          }`}
+        >
+          <span className="hidden sm:inline">{expanded ? 'ซ่อนสรุป' : 'ดูสรุปข้อมูล'}</span>
+          <MaterialIcon
+            name="expand_more"
+            className={`w-4 h-4 transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`}
+          />
+        </div>
+      </button>
 
-      {/* Always-Open Emphasized Metrics Grid */}
-      <div className="p-3.5 bg-[#F8F9FB]">
-        <SummaryMetricGrid state={state} metrics={metrics} columns={3} />
-      </div>
+      {/* Expandable Emphasized Metrics Grid */}
+      {expanded && (
+        <div
+          className={`p-3.5 bg-[#F8F9FB] border-t space-y-2.5 ${
+            hasUrgentAlert
+              ? 'border-[#FCA5A5]'
+              : hasCautionAlert
+              ? 'border-[#FDBA74]'
+              : 'border-[#E3B8C5]'
+          }`}
+        >
+          <div className="flex items-center justify-between text-[12px]">
+            <span className="font-bold text-[#1B212A]">สรุปสัญญาณชีพและคัดกรองเบื้องต้น</span>
+            <span className="font-semibold text-[#4E5968] bg-white border border-[#E2E6EC] px-2.5 py-0.5 rounded-[6px]">
+              ผู้ประเมิน: พว. ชนิดา
+            </span>
+          </div>
+          <SummaryMetricGrid state={state} metrics={metrics} columns={3} />
+        </div>
+      )}
     </section>
   );
 }
