@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ContraceptiveMethodId,
   FullMecEvaluation,
@@ -40,6 +40,22 @@ const SIDEBAR_METHODS: { id: ContraceptiveMethodId; label: string; code: string 
   { id: 'CU_IUD', label: 'ห่วงอนามัยทองแดง', code: 'Cu-IUD' },
 ];
 
+type MetricTone = 'safe' | 'warning' | 'danger' | 'neutral';
+
+const METRIC_TONE_BADGE: Record<MetricTone, string> = {
+  safe: 'bg-[#ECFDF3] text-[#14532D] border border-[#A7E3C1]',
+  warning: 'bg-[#FFF7ED] text-[#9A3412] border border-[#FDBA74]',
+  danger: 'bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]',
+  neutral: 'bg-[#F8F9FB] text-[#4E5968] border border-[#E2E6EC]',
+};
+
+const METRIC_TONE_VALUE: Record<MetricTone, string> = {
+  safe: 'text-[#1B212A]',
+  warning: 'text-[#9A3412]',
+  danger: 'text-[#991B1B]',
+  neutral: 'text-[#1B212A]',
+};
+
 function SummaryMetricGrid({
   state,
   metrics,
@@ -65,180 +81,203 @@ function SummaryMetricGrid({
     rfChecked,
   } = metrics;
 
+  const ageTone: MetricTone = age >= 35 ? 'warning' : 'safe';
+  const bmiTone: MetricTone = bmi >= 30 ? 'warning' : 'safe';
+  const bpTone: MetricTone = bpIsStage2 ? 'danger' : bpIsStage1 ? 'warning' : 'safe';
+  const smkTone: MetricTone =
+    state.smokingStatus === 'none'
+      ? 'safe'
+      : isHeavySmokerOver35
+      ? 'danger'
+      : 'warning';
+  const pregTone: MetricTone =
+    !anyPreg && state.uptResult === 'positive'
+      ? 'danger'
+      : anyPreg
+      ? 'safe'
+      : 'warning';
+  const rfTone: MetricTone = rfChecked ? 'danger' : 'safe';
+
+  const items: {
+    id: string;
+    subId?: string;
+    label: string;
+    value: string;
+    unit?: string;
+    badge: string;
+    tone: MetricTone;
+  }[] = [
+    {
+      id: 'summary-age',
+      subId: 'summary-age-sub',
+      label: 'อายุ',
+      value: `${age}`,
+      unit: 'ปี',
+      badge: age >= 35 ? '≥ 35 ปี เฝ้าระวัง' : 'วัยเจริญพันธุ์',
+      tone: ageTone,
+    },
+    {
+      id: 'summary-bmi',
+      subId: 'summary-bmi-sub',
+      label: 'ดัชนีมวลกาย (BMI)',
+      value: bmi.toFixed(1),
+      unit: 'kg/m²',
+      badge: bmiSubText,
+      tone: bmiTone,
+    },
+    {
+      id: 'summary-bp',
+      subId: 'summary-bp-sub',
+      label: 'ความดันโลหิต (BP)',
+      value: `${sbp}/${dbp}`,
+      unit: 'mmHg',
+      badge: bpSubText,
+      tone: bpTone,
+    },
+    {
+      id: 'summary-smoking',
+      subId: 'summary-smoking-sub',
+      label: 'การสูบบุหรี่',
+      value: smkSummaryText,
+      badge: smkSubText,
+      tone: smkTone,
+    },
+    {
+      id: 'summary-preg',
+      label: 'การตั้งครรภ์',
+      value: anyPreg ? 'ผ่านเกณฑ์' : state.uptResult === 'positive' ? 'ตั้งครรภ์' : 'ตรวจ UPT',
+      badge: anyPreg
+        ? 'Quick Start ได้'
+        : state.uptResult === 'positive'
+        ? 'ส่งต่อ ANC'
+        : state.uptResult === 'negative'
+        ? 'UPT = ลบ'
+        : 'รอผลตรวจ',
+      tone: pregTone,
+    },
+    {
+      id: 'summary-rf',
+      label: 'ภาวะเสี่ยง (Red Flags)',
+      value: rfChecked ? 'ตรวจพบ' : 'ไม่พบ',
+      badge: rfChecked ? 'มีข้อห้าม Cat 4' : 'ปลอดภัยเริ่มใช้',
+      tone: rfTone,
+    },
+  ];
+
   return (
     <div
       className={`grid ${
         columns === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
-      } gap-px bg-[#E2E6EC] rounded-[8px] overflow-hidden border border-[#E2E6EC]`}
+      } gap-2.5`}
     >
-      <div className="bg-white px-3 py-2.5">
-        <span className="text-[11.5px] text-[#687385] block">อายุ</span>
-        <span
-          className="text-[15px] font-semibold text-[#1B212A] leading-tight block tabular-nums mt-0.5"
-          id="summary-age"
-        >
-          {age} ปี
-        </span>
-        <span
-          className={`text-[11px] font-medium block leading-snug mt-0.5 ${
-            age >= 35 ? 'text-[#9A3412]' : 'text-[#14532D]'
-          }`}
-          id="summary-age-sub"
-        >
-          {age >= 35 ? '≥ 35 ปี เฝ้าระวัง' : 'วัยเจริญพันธุ์'}
-        </span>
-      </div>
-
-      <div className="bg-white px-3 py-2.5">
-        <span className="text-[11.5px] text-[#687385] block">BMI (kg/m²)</span>
-        <span
-          className="text-[15px] font-semibold text-[#1B212A] leading-tight block tabular-nums mt-0.5"
-          id="summary-bmi"
-        >
-          {bmi.toFixed(1)}
-        </span>
-        <span
-          className={`text-[11px] font-medium block leading-snug mt-0.5 ${
-            bmi >= 30 ? 'text-[#9A3412]' : 'text-[#14532D]'
-          }`}
-          id="summary-bmi-sub"
-        >
-          {bmiSubText}
-        </span>
-      </div>
-
-      <div className="bg-white px-3 py-2.5">
-        <span className="text-[11.5px] text-[#687385] block">ความดัน (BP)</span>
-        <span
-          className="text-[15px] font-semibold text-[#1B212A] leading-tight block tabular-nums mt-0.5"
-          id="summary-bp"
-        >
-          {sbp}/{dbp}
-        </span>
-        <span
-          className={
-            bpIsStage2
-              ? 'text-[11px] text-[#991B1B] font-semibold block leading-snug mt-0.5'
-              : bpIsStage1
-              ? 'text-[11px] text-[#9A3412] font-semibold block leading-snug mt-0.5'
-              : 'text-[11px] text-[#14532D] font-medium block leading-snug mt-0.5'
-          }
-          id="summary-bp-sub"
-        >
-          {bpSubText}
-        </span>
-      </div>
-
-      <div className="bg-white px-3 py-2.5">
-        <span className="text-[11.5px] text-[#687385] block">สูบบุหรี่</span>
-        <span
-          className="text-[13.5px] font-semibold text-[#1B212A] leading-tight block mt-0.5"
-          id="summary-smoking"
-        >
-          {smkSummaryText}
-        </span>
-        <span
-          className={
-            state.smokingStatus === 'none'
-              ? 'text-[11px] text-[#14532D] font-medium block leading-snug mt-0.5'
-              : isHeavySmokerOver35
-              ? 'text-[11px] text-[#991B1B] font-semibold block leading-snug mt-0.5'
-              : 'text-[11px] text-[#9A3412] font-medium block leading-snug mt-0.5'
-          }
-          id="summary-smoking-sub"
-        >
-          {smkSubText}
-        </span>
-      </div>
-
-      <div className="bg-white px-3 py-2.5">
-        <span className="text-[11.5px] text-[#687385] block">การตั้งครรภ์</span>
-        <span
-          className={`text-[13.5px] font-semibold leading-tight block mt-0.5 ${
-            state.uptResult === 'positive' && !anyPreg ? 'text-[#991B1B]' : 'text-[#14532D]'
-          }`}
-          id="summary-preg"
-        >
-          {anyPreg ? 'ผ่านเกณฑ์' : state.uptResult === 'positive' ? 'ตั้งครรภ์' : 'ตรวจ UPT'}
-        </span>
-        <span className="text-[11px] text-[#687385] block leading-snug mt-0.5">
-          {anyPreg ? 'Quick Start ได้' : state.uptResult === 'negative' ? 'UPT = ลบ' : 'รอผลตรวจ'}
-        </span>
-      </div>
-
-      <div className="bg-white px-3 py-2.5">
-        <span className="text-[11.5px] text-[#687385] block">Red Flags</span>
-        <span
-          className={
-            rfChecked
-              ? 'text-[13.5px] font-semibold text-[#991B1B] leading-tight block mt-0.5'
-              : 'text-[13.5px] font-semibold text-[#14532D] leading-tight block mt-0.5'
-          }
-          id="summary-rf"
-        >
-          {rfChecked ? 'ตรวจพบภาวะเสี่ยง' : 'ไม่พบ'}
-        </span>
-        <span
-          className={`text-[11px] font-medium block leading-snug mt-0.5 ${
-            rfChecked ? 'text-[#991B1B]' : 'text-[#14532D]'
+      {items.map((item) => (
+        <div
+          key={item.id}
+          className={`rounded-[8px] border px-3 py-2.5 flex flex-col justify-between gap-1.5 transition-colors ${
+            item.tone === 'danger'
+              ? 'bg-[#FEF2F2]/60 border-[#FCA5A5]'
+              : item.tone === 'warning'
+              ? 'bg-[#FFF7ED]/55 border-[#FDBA74]'
+              : 'bg-white border-[#E2E6EC]'
           }`}
         >
-          {rfChecked ? 'มีข้อห้ามใช้ (Cat 4)' : 'ปลอดภัยเริ่มใช้'}
-        </span>
-      </div>
+          <span className="text-[11.5px] font-medium text-[#4E5968] leading-tight block">
+            {item.label}
+          </span>
+          <div className="flex items-baseline gap-1 min-w-0">
+            <span
+              id={item.id}
+              className={`text-[17px] font-bold leading-tight tabular-nums truncate ${METRIC_TONE_VALUE[item.tone]}`}
+            >
+              {item.value}
+            </span>
+            {item.unit && (
+              <span className="text-[11.5px] font-medium text-[#687385] shrink-0">
+                {item.unit}
+              </span>
+            )}
+          </div>
+          <div>
+            <span
+              id={item.subId}
+              className={`inline-block max-w-full truncate px-2 py-0.5 rounded-[5px] text-[11px] font-semibold leading-snug ${METRIC_TONE_BADGE[item.tone]}`}
+            >
+              {item.badge}
+            </span>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
 /**
- * Compact 1-line collapsible summary strip for Mobile & Tablet (< lg).
+ * Always-open, high-emphasis patient clinical summary banner for Mobile & Tablet (< lg).
  */
 export function MobileSummaryBar({
   currentStep,
   state,
   metrics,
 }: Pick<PatientSummaryProps, 'currentStep' | 'state' | 'metrics'>) {
-  const [expanded, setExpanded] = useState(false);
-  const { age, bmi, sbp, dbp, bpIsStage1, bpIsStage2, rfChecked, anyPreg } = metrics;
+  const { bpIsStage1, bpIsStage2, rfChecked, anyPreg } = metrics;
 
   const hasUrgentAlert =
-    rfChecked || bpIsStage2 || (!anyPreg && state.uptResult === 'positive');
+    rfChecked || bpIsStage2 || (currentStep > 1 && !anyPreg && state.uptResult === 'positive');
   const hasCautionAlert =
-    !hasUrgentAlert && (bpIsStage1 || bmi >= 30 || state.smokingStatus === 'smoker');
+    !hasUrgentAlert &&
+    (bpIsStage1 || metrics.bmi >= 30 || state.smokingStatus === 'smoker' || metrics.age >= 35);
 
   return (
     <section
-      className={`lg:hidden w-full rounded-[10px] border transition-colors no-print ${
+      aria-label="สรุปสัญญาณชีพและคัดกรองเบื้องต้น"
+      className={`lg:hidden w-full rounded-[10px] border overflow-hidden shadow-[0_2px_6px_rgba(16,24,40,0.05)] no-print ${
         hasUrgentAlert
-          ? 'bg-[#FEF2F2] border-[#FCA5A5]'
+          ? 'border-[#FCA5A5] bg-white'
           : hasCautionAlert
-          ? 'bg-[#FFF7ED] border-[#FDBA74]'
-          : 'bg-white border-[#E2E6EC]'
+          ? 'border-[#FDBA74] bg-white'
+          : 'border-[#E3B8C5] bg-white'
       }`}
     >
-      <button
-        type="button"
-        onClick={() => setExpanded((v) => !v)}
-        aria-expanded={expanded}
-        className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer"
+      {/* Emphasized Header Strip */}
+      <div
+        className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 ${
+          hasUrgentAlert
+            ? 'bg-[#FEF2F2] border-[#FCA5A5]'
+            : hasCautionAlert
+            ? 'bg-[#FFF7ED] border-[#FDBA74]'
+            : 'bg-[#FDF5F7] border-[#E3B8C5]'
+        }`}
       >
-        <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <MaterialIcon
-            name="badge"
-            className={`w-4 h-4 shrink-0 ${
-              hasUrgentAlert ? 'text-[#991B1B]' : 'text-[#9E2D50]'
+        <div className="flex items-center gap-2 min-w-0">
+          <div
+            className={`w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0 ${
+              hasUrgentAlert
+                ? 'bg-[#991B1B] text-white'
+                : hasCautionAlert
+                ? 'bg-[#9A3412] text-white'
+                : 'bg-[#9E2D50] text-white'
             }`}
-          />
-          <span className="text-[12.5px] font-semibold text-[#1B212A] tabular-nums">
-            อายุ {age} ปี · BMI {bmi.toFixed(1)} · BP {sbp}/{dbp}
+          >
+            <MaterialIcon name="badge" className="w-3.5 h-3.5" />
+          </div>
+          <span
+            className={`text-[13.5px] font-bold leading-snug ${
+              hasUrgentAlert
+                ? 'text-[#991B1B]'
+                : hasCautionAlert
+                ? 'text-[#9A3412]'
+                : 'text-[#9E2D50]'
+            }`}
+          >
+            สรุปสัญญาณชีพและคัดกรองเบื้องต้น
           </span>
           {rfChecked && (
-            <span className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-semibold bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]">
+            <span className="px-2 py-0.5 rounded-[5px] text-[11px] font-bold bg-[#991B1B] text-white">
               พบ Red Flag
             </span>
           )}
           {!rfChecked && bpIsStage2 && (
-            <span className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-semibold bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]">
+            <span className="px-2 py-0.5 rounded-[5px] text-[11px] font-bold bg-[#991B1B] text-white">
               BP สูงรุนแรง
             </span>
           )}
@@ -247,30 +286,21 @@ export function MobileSummaryBar({
             currentStep > 1 &&
             !anyPreg &&
             state.uptResult === 'positive' && (
-              <span className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-semibold bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]">
+              <span className="px-2 py-0.5 rounded-[5px] text-[11px] font-bold bg-[#991B1B] text-white">
                 UPT บวก
               </span>
             )}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 text-[12px] font-medium text-[#4E5968]">
-          <span className="hidden sm:inline">{expanded ? 'ซ่อนสรุป' : 'ดูสรุปข้อมูล'}</span>
-          <MaterialIcon
-            name="expand_more"
-            className={`w-4 h-4 transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`}
-          />
-        </div>
-      </button>
+        <span className="text-[12px] font-semibold text-[#4E5968] bg-white/90 border border-[#E2E6EC] px-2.5 py-0.5 rounded-[6px] shrink-0">
+          ผู้ประเมิน: พว. ชนิดา
+        </span>
+      </div>
 
-      {expanded && (
-        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#E2E6EC] space-y-2.5 bg-[#F8F9FB] rounded-b-[10px]">
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="font-semibold text-[#1B212A]">สรุปสัญญาณชีพและคัดกรองเบื้องต้น</span>
-            <span className="text-[11.5px] font-medium text-[#4E5968]">ผู้ประเมิน: พว. ชนิดา</span>
-          </div>
-          <SummaryMetricGrid state={state} metrics={metrics} columns={3} />
-        </div>
-      )}
+      {/* Always-Open Emphasized Metrics Grid */}
+      <div className="p-3.5 bg-[#F8F9FB]">
+        <SummaryMetricGrid state={state} metrics={metrics} columns={3} />
+      </div>
     </section>
   );
 }
@@ -289,24 +319,28 @@ export function DesktopSummarySidebar({
   return (
     <aside className="hidden lg:flex lg:flex-col gap-4 sticky top-[122px] max-h-[calc(100vh-196px)] overflow-y-auto no-scrollbar pb-2 no-print">
       {/* Patient Vitals & Screening Summary */}
-      <section className="clinical-panel p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E6EC]">
+      <section className="rounded-[10px] border border-[#E3B8C5] bg-white overflow-hidden shadow-[0_2px_6px_rgba(16,24,40,0.05)]">
+        <div className="px-4 py-2.5 bg-[#FDF5F7] border-b border-[#E3B8C5] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <MaterialIcon name="badge" className="w-[18px] h-[18px] text-[#9E2D50] shrink-0" />
-            <h3 className="text-[13.5px] font-semibold text-[#1B212A]">ข้อมูลผู้รับบริการ</h3>
+            <div className="w-6 h-6 rounded-[6px] bg-[#9E2D50] text-white flex items-center justify-center shrink-0">
+              <MaterialIcon name="badge" className="w-3.5 h-3.5" />
+            </div>
+            <h3 className="text-[13.5px] font-bold text-[#9E2D50]">ข้อมูลผู้รับบริการ</h3>
           </div>
-          <span className="text-[11.5px] font-medium text-[#4E5968] bg-[#F8F9FB] border border-[#E2E6EC] px-2 py-0.5 rounded-[6px] shrink-0">
+          <span className="text-[11.5px] font-semibold text-[#4E5968] bg-white border border-[#E2E6EC] px-2 py-0.5 rounded-[6px] shrink-0">
             พว. ชนิดา
           </span>
         </div>
 
-        <SummaryMetricGrid state={state} metrics={metrics} columns={2} />
+        <div className="p-3 bg-[#F8F9FB]">
+          <SummaryMetricGrid state={state} metrics={metrics} columns={2} />
+        </div>
       </section>
 
       {/* Live WHO MEC 5-Method Overview */}
       <section className="clinical-panel p-4 space-y-3">
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E6EC]">
-          <h3 className="text-[13.5px] font-semibold text-[#1B212A]">สรุป WHO MEC เรียลไทม์</h3>
+          <h3 className="text-[13.5px] font-bold text-[#1B212A]">สรุป WHO MEC เรียลไทม์</h3>
           <span className="text-[11.5px] font-semibold text-[#14532D] bg-[#ECFDF3] border border-[#A7E3C1] px-2 py-0.5 rounded-[6px] tabular-nums">
             ใช้ได้ {safeCount}/5
           </span>
