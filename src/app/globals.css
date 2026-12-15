@@ -2,71 +2,93 @@
 
 :root {
   /* ==========================================================================
-   * OFFICIAL DEPARTMENT OF HEALTH "PINK BOOK" (สมุดบันทึกสุขภาพแม่และเด็ก) PALETTE
-   * Primary Theme Surface: #E8BFCB (User-specified main theme color)
-   * Paired with Deep Rose Accent (#9E2D50) & High-Contrast Warm Ink (#2B181E)
+   * CLINICAL PINK BRAND IDENTITY — PRESERVED FROM ORIGINAL SYSTEM
+   * Primary Brand Pink: #9E2D50 | Soft Pink Book Accent: #E8BFCB
+   * Balanced with Crisp White Surfaces & Neutral Hospital Grays
    * ========================================================================== */
-  --gov-theme-pink: #e8bfcb;
+  --brand-pink: #9e2d50;
+  --brand-pink-dark: #832240;
+  --brand-pink-darker: #6b1a33;
+  --brand-pink-light: #e8bfcb;
+  --brand-pink-border: #e3b8c5;
+  --brand-pink-muted: #f8e9ee;
+  --brand-pink-soft: #fdf5f7;
+
+  /* Backward-compatible Gov Theme Aliases */
+  --gov-theme-pink: var(--brand-pink-light);
   --gov-theme-pink-hover: #ddb0be;
   --gov-theme-pink-active: #d19eae;
   --gov-theme-pink-border: #cfa0ae;
+  --gov-primary: var(--brand-pink);
+  --gov-primary-hover: var(--brand-pink-dark);
+  --gov-primary-active: var(--brand-pink-darker);
+  --gov-primary-subtle: var(--brand-pink-soft);
+  --gov-primary-muted: var(--brand-pink-muted);
+  --gov-primary-border: var(--brand-pink-border);
 
-  /* Deep Rose Accent for high-contrast text/icons/active borders on white */
-  --gov-primary: #9e2d50;
-  --gov-primary-hover: #832240;
-  --gov-primary-active: #6b1a33;
-  --gov-primary-subtle: #f9eef1;
-  --gov-primary-muted: #f2dde3;
-  --gov-primary-border: #dfb3c0;
+  /* Neutral Enterprise Hospital Surface Hierarchy */
+  --bg-page: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8f9fb;
+  --bg-hover: #f1f3f6;
+  --border-subtle: #e2e6ec;
+  --border-strong: #cbd2dc;
 
-  /* Warm Institutional Neutrals */
-  --gov-bg: #faf5f7;
-  --gov-surface: #ffffff;
-  --gov-surface-muted: #fcf8f9;
-  --gov-border: #e6d7dc;
-  --gov-border-strong: #cab0b9;
+  --gov-bg: var(--bg-page);
+  --gov-surface: var(--bg-surface);
+  --gov-surface-muted: var(--bg-subtle);
+  --gov-border: var(--border-subtle);
+  --gov-border-strong: var(--border-strong);
 
-  /* Tinted Foreground Ink Hierarchy (Senior-friendly high contrast) */
-  --gov-ink: #241419;
-  --gov-ink-secondary: #594249;
-  --gov-ink-muted: #785f67;
+  /* High-Contrast Clinical Neutral Typography */
+  --ink-primary: #1b212a;
+  --ink-secondary: #4e5968;
+  --ink-muted: #687385;
 
-  /* Restrained Semantic Clinical Status Tokens (WHO MEC Categories 1-4) */
-  --mec-safe-ink: #16563c;
-  --mec-safe-bg: #f2f8f5;
-  --mec-safe-border: #b5d6c5;
+  --gov-ink: var(--ink-primary);
+  --gov-ink-secondary: var(--ink-secondary);
+  --gov-ink-muted: var(--ink-muted);
 
-  --mec-follow-ink: #1a505d;
-  --mec-follow-bg: #f1f7f9;
-  --mec-follow-border: #b3d0d9;
+  /* Clinical WHO MEC Category Semantic Tokens (1–4) */
+  --mec-safe-ink: #14532d;
+  --mec-safe-bg: #ecfdf3;
+  --mec-safe-border: #a7e3c1;
 
-  --mec-caution-ink: #7d490d;
-  --mec-caution-bg: #fcf7f0;
-  --mec-caution-border: #e0c599;
+  --mec-follow-ink: #115e59;
+  --mec-follow-bg: #effaf8;
+  --mec-follow-border: #b2dfd8;
 
-  --mec-danger-ink: #8f1d1d;
-  --mec-danger-bg: #fdf3f3;
-  --mec-danger-border: #e2b5b5;
+  --mec-caution-ink: #9a3412;
+  --mec-caution-bg: #fff7ed;
+  --mec-caution-border: #fdba74;
+
+  --mec-danger-ink: #991b1b;
+  --mec-danger-bg: #fef2f2;
+  --mec-danger-border: #fca5a5;
 }
 
 @layer base {
   html {
-    background-color: var(--gov-bg);
-    color: var(--gov-ink);
+    background-color: var(--bg-page);
+    color: var(--ink-primary);
     font-size: 16px;
     font-variant-numeric: tabular-nums;
     text-underline-offset: 3px;
   }
 
   body {
-    font-family: 'Noto Sans Thai', 'Noto Sans', sans-serif;
-    background-color: #faf5f6;
-    color: #28161c;
-    caret-color: #9e2d50;
-    line-height: 1.5;
+    font-family: var(--font-ibm-plex-thai), var(--font-sarabun), system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--ink-primary);
+    caret-color: var(--brand-pink);
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+  }
+
+  .font-record {
+    font-family: var(--font-sarabun), var(--font-ibm-plex-thai), sans-serif;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -77,216 +99,202 @@
     scrollbar-width: none;
   }
 
-  .material-symbols-outlined {
-    font-family: 'Material Symbols Outlined';
-    font-weight: normal;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-smoothing: antialiased;
-  }
-
   ::selection {
-    background-color: var(--gov-theme-pink);
-    color: var(--gov-ink);
+    background-color: var(--brand-pink-light);
+    color: var(--brand-pink-darker);
   }
 
   input[type="checkbox"],
   input[type="radio"] {
-    accent-color: var(--gov-primary);
-    width: 1.25rem;
-    height: 1.25rem;
+    accent-color: var(--brand-pink);
     cursor: pointer;
   }
 
   :focus-visible {
-    outline: 2px solid var(--gov-primary);
+    outline: 2px solid var(--brand-pink);
     outline-offset: 2px;
   }
 }
 
 /* ==========================================================================
- * SENIOR-FRIENDLY TYPOGRAPHIC HIERARCHY & SPACING SYSTEM
- * Clear separation between Primary Title, Field Label, and Supporting Note
+ * REUSABLE CLINICAL ENTERPRISE PRIMITIVE CLASSES
  * ========================================================================== */
-.gov-sheet {
-  background-color: var(--gov-surface);
-  border: 1px solid var(--gov-border);
-  border-radius: 12px;
-}
-
-.gov-step-title {
-  font-size: 1.375rem; /* 22px */
-  line-height: 1.35;
-  font-weight: 700;
-  color: var(--gov-ink);
-  letter-spacing: -0.01em;
-}
-
-.gov-step-subtitle {
-  font-size: 1rem; /* 16px */
-  line-height: 1.5;
-  font-weight: 400;
-  color: var(--gov-ink-secondary);
-}
-
-.gov-field-label {
-  display: block;
-  font-size: 1.0625rem; /* 17px - bold & unmistakable for older users */
-  line-height: 1.4;
-  font-weight: 700;
-  color: var(--gov-ink);
-  margin-bottom: 0.5rem;
-}
-
-.gov-field-hint {
-  font-size: 0.9375rem; /* 15px - clearly subordinate to label */
-  line-height: 1.5;
-  font-weight: 400;
-  color: var(--gov-ink-secondary);
-}
-
-.gov-choice-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.875rem;
-  padding: 1rem 1.125rem;
+@layer components {
+.clinical-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  border: 1px solid var(--gov-border);
-  background-color: var(--gov-surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.clinical-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.clinical-input::placeholder {
+  color: var(--ink-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.clinical-input:hover:not(:disabled):not(:read-only) {
+  border-color: #9ba5b4;
+}
+
+.clinical-input:focus {
+  outline: none;
+  border-color: var(--brand-pink);
+  box-shadow: 0 0 0 3px rgba(158, 45, 80, 0.14);
+}
+
+.clinical-input:disabled,
+.clinical-input[aria-readonly="true"] {
+  background-color: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.clinical-input-error {
+  border-color: #dc2626;
+}
+
+.clinical-input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.clinical-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background-color: var(--brand-pink);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--brand-pink);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+  cursor: pointer;
+}
+
+.clinical-btn-primary:hover {
+  background-color: var(--brand-pink-dark);
+  border-color: var(--brand-pink-dark);
+}
+
+.clinical-btn-primary:active {
+  background-color: var(--brand-pink-darker);
+  transform: scale(0.99);
+}
+
+.clinical-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  cursor: pointer;
+}
+
+.clinical-btn-secondary:hover {
+  background-color: var(--bg-subtle);
+  border-color: #9ba5b4;
+}
+
+.clinical-btn-pink-subtle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background-color: var(--brand-pink-soft);
+  color: var(--brand-pink);
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid var(--brand-pink-border);
   transition: background-color 150ms ease, border-color 150ms ease;
   cursor: pointer;
 }
 
-.gov-choice-row:hover {
-  background-color: var(--gov-surface-muted);
-  border-color: var(--gov-border-strong);
+.clinical-btn-pink-subtle:hover {
+  background-color: var(--brand-pink-muted);
+  border-color: var(--brand-pink);
 }
 
-.gov-choice-row-active {
-  background-color: var(--gov-primary-subtle);
-  border-color: var(--gov-primary);
-}
-
-.gov-choice-title {
-  font-size: 1.0625rem; /* 17px */
-  line-height: 1.45;
-  font-weight: 700;
-  color: var(--gov-ink);
-}
-
-.gov-choice-desc {
-  font-size: 0.9375rem; /* 15px */
-  line-height: 1.55;
-  font-weight: 400;
-  color: var(--gov-ink-secondary);
-  margin-top: 0.25rem;
-}
-
-.gov-input {
-  width: 100%;
-  min-height: 3rem; /* 48px touch target */
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--gov-border-strong);
-  background-color: var(--gov-surface);
-  color: var(--gov-ink);
-  font-size: 1.125rem; /* 18px clear numbers/text */
-  font-weight: 600;
-  line-height: 1.4;
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-
-.gov-input::placeholder {
-  color: var(--gov-ink-muted);
-  font-weight: 400;
-  font-size: 1rem;
-}
-
-.gov-input:hover {
-  border-color: var(--gov-primary);
-}
-
-.gov-input:focus {
-  outline: 2px solid var(--gov-theme-pink);
-  outline-offset: 0px;
-  border-color: var(--gov-primary);
-}
-
-/* Primary button uses #E8BFCB with 48px height and 16px bold text */
-.gov-btn-primary {
+.clinical-btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  min-height: 3rem;
-  padding: 0.7rem 1.5rem;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 8px;
-  background-color: var(--gov-theme-pink);
-  color: var(--gov-ink);
-  font-weight: 700;
-  font-size: 1rem; /* 16px */
-  border: 1px solid var(--gov-theme-pink-border);
-  transition: background-color 160ms ease, border-color 160ms ease;
+  background-color: #991b1b;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid #991b1b;
+  transition: background-color 150ms ease;
   cursor: pointer;
 }
 
-.gov-btn-primary:hover {
-  background-color: var(--gov-theme-pink-hover);
-  border-color: var(--gov-primary);
+.clinical-btn-danger:hover {
+  background-color: #7f1d1d;
 }
 
-.gov-btn-primary:active {
-  background-color: var(--gov-theme-pink-active);
+/* Legacy MedicalRecordSummary sheet helpers preserved */
+.gov-sheet {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
 }
 
 .gov-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  min-height: 3rem;
-  padding: 0.65rem 1.25rem;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
   border-radius: 8px;
-  background-color: var(--gov-surface);
-  color: var(--gov-ink);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
   font-weight: 600;
-  font-size: 0.9375rem; /* 15px */
-  border: 1px solid var(--gov-border-strong);
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  font-size: 0.875rem;
+  border: 1px solid var(--border-strong);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   cursor: pointer;
 }
 
 .gov-btn-secondary:hover {
-  background-color: var(--gov-primary-subtle);
-  border-color: var(--gov-theme-pink-border);
-  color: var(--gov-primary);
+  background-color: var(--brand-pink-soft);
+  border-color: var(--brand-pink-border);
+  color: var(--brand-pink);
 }
-
-.gov-btn-subtle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1rem;
-  border-radius: 8px;
-  background-color: var(--gov-primary-subtle);
-  color: var(--gov-primary);
-  font-weight: 700;
-  font-size: 0.875rem; /* 14px */
-  border: 1px solid var(--gov-primary-border);
-  transition: background-color 160ms ease;
-  cursor: pointer;
-}
-
-.gov-btn-subtle:hover {
-  background-color: var(--gov-theme-pink);
-  color: var(--gov-ink);
 }
 
 @page {
@@ -309,7 +317,7 @@
   }
   .print-container {
     box-shadow: none !important;
-    border: 1px solid #241419 !important;
+    border: 1px solid #1b212a !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;

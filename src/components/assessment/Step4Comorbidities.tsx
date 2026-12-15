@@ -101,9 +101,9 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasHypertension', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               ความดันโลหิตสูง{' '}
-              <span className="font-normal text-[#664e56] tabular-nums">
+              <span className="font-normal text-[#4E5968] tabular-nums">
                 (BP ปัจจุบัน: {sbp}/{dbp} mmHg)
               </span>
             </span>
@@ -132,7 +132,7 @@ export function Step4Comorbidities({
                   />
                   <span>≥ 160/90 mmHg</span>
                 </label>
-                <label className="flex items-center flex-wrap gap-2 pt-0.5 text-[#241419] opacity-90 cursor-not-allowed">
+                <label className="flex items-center flex-wrap gap-2 pt-0.5 text-[#1B212A] opacity-90 cursor-not-allowed">
                   <input
                     checked={state.htnAgeOver35}
                     className="w-4 h-4 accent-[#9e2d50]"
@@ -143,7 +143,7 @@ export function Step4Comorbidities({
                   <span className="font-medium">
                     อายุ ≥ 35 ปี (ไม่ว่าความดันจะเท่าไหร่ก็ตาม)
                   </span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#f5cbd6] font-semibold">
+                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#FDF5F7] text-[#9e2d50] border border-[#E3B8C5] font-semibold">
                     ล็อกตามอายุหน้า 1
                   </span>
                 </label>
@@ -193,7 +193,7 @@ export function Step4Comorbidities({
                       <div className="font-bold">
                         ผลประเมิน: COC(4) POP(2) DMPA(3) Implant(2) Cu-IUD(1)
                       </div>
-                      <div className="font-semibold text-[#7D490D]">
+                      <div className="font-semibold text-[#9A3412]">
                         แจ้งเตือน (เมื่อเลือก DMPA): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                       </div>
                     </div>
@@ -211,7 +211,7 @@ export function Step4Comorbidities({
                       <div className="font-bold">
                         ผลประเมิน: COC(4) POP(2) DMPA(3) Implant(2) Cu-IUD(1)
                       </div>
-                      <div className="font-semibold text-[#7D490D]">
+                      <div className="font-semibold text-[#9A3412]">
                         แจ้งเตือน (เมื่อเลือก DMPA): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                       </div>
                     </div>
@@ -229,7 +229,7 @@ export function Step4Comorbidities({
                       <div className="font-bold">
                         ผลประเมิน: COC(3/4) POP(2) DMPA(3) Implant(2) Cu-IUD(1)
                       </div>
-                      <div className="font-semibold text-[#7D490D]">
+                      <div className="font-semibold text-[#9A3412]">
                         แจ้งเตือน (เมื่อเลือก DMPA / CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                       </div>
                     </div>
@@ -273,7 +273,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasDvt', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               ลิ่มเลือดอุดตันในหลอดเลือดดำลึก (DVT)
             </span>
           </label>
@@ -312,9 +312,9 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasIhd', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               โรคเส้นเลือดหัวใจตีบ/อุดตัน (Ischemic heart disease: IHD){' '}
-              <span className="font-normal text-[#664e56]">(กำลังเป็นอยู่/มีประวัติเคยเป็น)</span>
+              <span className="font-normal text-[#4E5968]">(กำลังเป็นอยู่/มีประวัติเคยเป็น)</span>
             </span>
           </label>
           {state.hasIhd && (
@@ -326,11 +326,11 @@ export function Step4Comorbidities({
                     <div className="font-bold">
                       ผลประเมิน: COC(4) POP(3) DMPA(3) Implant(3) Cu-IUD(1)
                     </div>
-                    <div className="font-semibold text-[#7D490D]">
+                    <div className="font-semibold text-[#9A3412]">
                       แจ้งเตือน (เมื่อเลือก CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                     </div>
                     <button
-                      className="px-2.5 py-1 rounded-lg bg-[#8F1D1D] text-white text-[11.5px] font-bold cursor-pointer hover:bg-[#751616] transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-[#991B1B] text-white text-[11.5px] font-bold cursor-pointer hover:bg-[#7F1D1D] transition-colors"
                       onClick={() => selectMethodAndGoStep6('COC')}
                       type="button"
                     >
@@ -362,7 +362,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasStroke', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               โรคหลอดเลือดสมองตีบ/แตก (Stroke)
             </span>
           </label>
@@ -375,7 +375,7 @@ export function Step4Comorbidities({
                     <div className="font-bold">
                       ผลประเมิน: COC(4) POP(3) DMPA(3) Implant(3) Cu-IUD(1)
                     </div>
-                    <div className="font-semibold text-[#7D490D]">
+                    <div className="font-semibold text-[#9A3412]">
                       แจ้งเตือน (CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                     </div>
                   </div>
@@ -399,7 +399,7 @@ export function Step4Comorbidities({
       render: () => (
         <div
           className={`px-3.5 py-3 space-y-2.5 ${
-            step4SubError && state.hasVhd && !state.vhdType ? 'bg-[#FDF3F3]' : ''
+            step4SubError && state.hasVhd && !state.vhdType ? 'bg-[#FEF2F2]' : ''
           }`}
           id="cm-vhd"
         >
@@ -421,7 +421,7 @@ export function Step4Comorbidities({
                 type="checkbox"
               />
               <div>
-                <span className="text-[13.5px] font-semibold text-[#241419] block leading-snug">
+                <span className="text-[13.5px] font-semibold text-[#1B212A] block leading-snug">
                   โรคลิ้นหัวใจ (Valvular heart disease: VHD)
                 </span>
                 {state.hasVhd && (
@@ -432,7 +432,7 @@ export function Step4Comorbidities({
               </div>
             </div>
             {!state.hasVhd && (
-              <span className="text-[11px] px-2 py-0.5 rounded bg-[#f7eef1] text-[#664e56] shrink-0">
+              <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F3F6] text-[#4E5968] shrink-0">
                 มีข้อย่อย
               </span>
             )}
@@ -461,7 +461,7 @@ export function Step4Comorbidities({
                 ))}
               </div>
               {!state.vhdType ? (
-                <div className="p-2.5 rounded-xl bg-[#FDF3F3] border border-[#f0c7c7] text-[#8F1D1D] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] font-bold">
                   กรุณาเลือกข้อย่อยของโรคลิ้นหัวใจ (VHD) ก่อนดำเนินการต่อ
                 </div>
               ) : state.vhdType === 'uncomplicated' ? (
@@ -482,7 +482,7 @@ export function Step4Comorbidities({
                         ผลประเมิน: COC(4) POP(1) DMPA(1) Implant(1) Cu-IUD(2)
                       </div>
                       <button
-                        className="px-2.5 py-1 rounded-lg bg-[#8F1D1D] text-white text-[11.5px] font-bold cursor-pointer hover:bg-[#751616] transition-colors"
+                        className="px-2.5 py-1 rounded-lg bg-[#991B1B] text-white text-[11.5px] font-bold cursor-pointer hover:bg-[#7F1D1D] transition-colors"
                         onClick={() => selectMethodAndGoStep6('COC')}
                         type="button"
                       >
@@ -527,14 +527,14 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasDiabetes', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               โรคเบาหวาน (DM)
             </span>
           </label>
           {state.hasDiabetes && (
             <div className="pl-6 space-y-2 text-[12.5px]">
               <div className="space-y-1.5">
-                <label className="flex items-center flex-wrap gap-2 text-[#241419] opacity-90 cursor-not-allowed">
+                <label className="flex items-center flex-wrap gap-2 text-[#1B212A] opacity-90 cursor-not-allowed">
                   <input
                     checked={state.dmAgeOver35}
                     className="w-4 h-4 accent-[#9e2d50]"
@@ -543,7 +543,7 @@ export function Step4Comorbidities({
                     type="checkbox"
                   />
                   <span className="font-medium">อายุ ≥ 35 ปี</span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#f5cbd6] font-semibold">
+                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#FDF5F7] text-[#9e2d50] border border-[#E3B8C5] font-semibold">
                     ล็อกตามอายุหน้า 1
                   </span>
                 </label>
@@ -573,13 +573,13 @@ export function Step4Comorbidities({
                   ))}
                 </div>
                 <label
-                  className={`flex items-center gap-2 pt-0.5 text-[#16563C] font-semibold ${
+                  className={`flex items-center gap-2 pt-0.5 text-[#14532D] font-semibold ${
                     state.dmAgeOver35 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                   }`}
                 >
                   <input
                     checked={state.dmNoComplications}
-                    className="w-4 h-4 accent-[#16563C]"
+                    className="w-4 h-4 accent-[#14532D]"
                     disabled={state.dmAgeOver35}
                     onChange={(e) => {
                       if (e.target.checked) {
@@ -608,7 +608,7 @@ export function Step4Comorbidities({
                       <div className="font-bold">
                         ผลประเมิน: COC(3/4) POP(2) DMPA(3) Implant(2) Cu-IUD(1)
                       </div>
-                      <div className="font-semibold text-[#7D490D]">
+                      <div className="font-semibold text-[#9A3412]">
                         แจ้งเตือน (CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                       </div>
                     </div>
@@ -652,14 +652,14 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasDyslipidemia', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               ภาวะไขมันในเลือดสูง
             </span>
           </label>
           {state.hasDyslipidemia && (
             <div className="pl-6 space-y-2 text-[12.5px]">
               <div className="space-y-1.5">
-                <label className="flex items-center flex-wrap gap-2 text-[#241419] opacity-90 cursor-not-allowed">
+                <label className="flex items-center flex-wrap gap-2 text-[#1B212A] opacity-90 cursor-not-allowed">
                   <input
                     checked={state.dlpAgeOver35}
                     className="w-4 h-4 accent-[#9e2d50]"
@@ -668,7 +668,7 @@ export function Step4Comorbidities({
                     type="checkbox"
                   />
                   <span className="font-medium">อายุ ≥ 35 ปี (จากข้อด้านบน)</span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#f5cbd6] font-semibold">
+                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#FDF5F7] text-[#9e2d50] border border-[#E3B8C5] font-semibold">
                     ล็อกตามอายุหน้า 1
                   </span>
                 </label>
@@ -688,13 +688,13 @@ export function Step4Comorbidities({
                   </label>
                 ))}
                 <label
-                  className={`flex items-center gap-2 pt-0.5 text-[#16563C] font-semibold ${
+                  className={`flex items-center gap-2 pt-0.5 text-[#14532D] font-semibold ${
                     state.dlpAgeOver35 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                   }`}
                 >
                   <input
                     checked={state.dlpNoRiskFactors}
-                    className="w-4 h-4 accent-[#16563C]"
+                    className="w-4 h-4 accent-[#14532D]"
                     disabled={state.dlpAgeOver35}
                     onChange={(e) => {
                       if (e.target.checked) {
@@ -720,7 +720,7 @@ export function Step4Comorbidities({
                       <div className="font-bold">
                         ผลประเมิน: COC(3/4) POP(2) DMPA(3) Implant(2) Cu-IUD(1)
                       </div>
-                      <div className="font-semibold text-[#7D490D]">
+                      <div className="font-semibold text-[#9A3412]">
                         แจ้งเตือน (CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                       </div>
                     </div>
@@ -759,7 +759,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasCkd', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               โรคไตเรื้อรัง (CKD)
             </span>
           </label>
@@ -797,9 +797,9 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasThyroidDisorder', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               โรคต่อมไทรอยด์ (Thyroid disorder){' '}
-              <span className="font-normal text-[#664e56]">
+              <span className="font-normal text-[#4E5968]">
                 (simple goiter/hyperthyroid/hypothyroid)
               </span>
             </span>
@@ -834,7 +834,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasThalassemia', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               โรคเลือดจางธาลัสซีเมีย (Thalassemia)
             </span>
           </label>
@@ -874,7 +874,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasViralHepatitisCarrier', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               พาหะไวรัสตับอักเสบ / ตับอักเสบเรื้อรังจากไวรัส
             </span>
           </label>
@@ -902,7 +902,7 @@ export function Step4Comorbidities({
       render: () => (
         <div
           className={`px-3.5 py-3 space-y-2.5 ${
-            step4SubError && state.hasCirrhosis && !state.cirrhosisSeverity ? 'bg-[#FDF3F3]' : ''
+            step4SubError && state.hasCirrhosis && !state.cirrhosisSeverity ? 'bg-[#FEF2F2]' : ''
           }`}
           id="cm-cirrhosis"
         >
@@ -924,7 +924,7 @@ export function Step4Comorbidities({
                 type="checkbox"
               />
               <div>
-                <span className="text-[13.5px] font-semibold text-[#241419] block leading-snug">
+                <span className="text-[13.5px] font-semibold text-[#1B212A] block leading-snug">
                   โรคตับแข็ง (Cirrhosis)
                 </span>
                 {state.hasCirrhosis && (
@@ -935,7 +935,7 @@ export function Step4Comorbidities({
               </div>
             </div>
             {!state.hasCirrhosis && (
-              <span className="text-[11px] px-2 py-0.5 rounded bg-[#f7eef1] text-[#664e56] shrink-0">
+              <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F3F6] text-[#4E5968] shrink-0">
                 มีข้อย่อย
               </span>
             )}
@@ -964,7 +964,7 @@ export function Step4Comorbidities({
                 ))}
               </div>
               {!state.cirrhosisSeverity ? (
-                <div className="p-2.5 rounded-xl bg-[#FDF3F3] border border-[#f0c7c7] text-[#8F1D1D] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] font-bold">
                   กรุณาเลือกข้อย่อยของโรคตับแข็งก่อนดำเนินการต่อ
                 </div>
               ) : state.cirrhosisSeverity === 'mild_compensated' ? (
@@ -984,7 +984,7 @@ export function Step4Comorbidities({
                       <div className="font-bold">
                         ผลประเมิน: COC(4) POP(3) DMPA(3) Implant(3) Cu-IUD(1)
                       </div>
-                      <div className="font-semibold text-[#7D490D]">
+                      <div className="font-semibold text-[#9A3412]">
                         แจ้งเตือน (CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                       </div>
                     </div>
@@ -1019,7 +1019,7 @@ export function Step4Comorbidities({
         <div
           className={`px-3.5 py-3 space-y-2.5 ${
             step4SubError && state.hasGallbladderStone && !state.gallbladderStoneType
-              ? 'bg-[#FDF3F3]'
+              ? 'bg-[#FEF2F2]'
               : ''
           }`}
           id="cm-gallbladder"
@@ -1042,7 +1042,7 @@ export function Step4Comorbidities({
                 type="checkbox"
               />
               <div>
-                <span className="text-[13.5px] font-semibold text-[#241419] block leading-snug">
+                <span className="text-[13.5px] font-semibold text-[#1B212A] block leading-snug">
                   โรคนิ่วในถุงน้ำดี (Gall bladder stone)
                 </span>
                 {state.hasGallbladderStone && (
@@ -1053,7 +1053,7 @@ export function Step4Comorbidities({
               </div>
             </div>
             {!state.hasGallbladderStone && (
-              <span className="text-[11px] px-2 py-0.5 rounded bg-[#f7eef1] text-[#664e56] shrink-0">
+              <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F3F6] text-[#4E5968] shrink-0">
                 มีข้อย่อย
               </span>
             )}
@@ -1088,7 +1088,7 @@ export function Step4Comorbidities({
                 ))}
               </div>
               {!state.gallbladderStoneType ? (
-                <div className="p-2.5 rounded-xl bg-[#FDF3F3] border border-[#f0c7c7] text-[#8F1D1D] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] font-bold">
                   กรุณาเลือกข้อย่อยของโรคนิ่วในถุงน้ำดีก่อนดำเนินการต่อ
                 </div>
               ) : state.gallbladderStoneType === 'medically_treated' ? (
@@ -1139,7 +1139,7 @@ export function Step4Comorbidities({
         <div
           className={`px-3.5 py-3 space-y-2.5 ${
             step4SubError && state.hasBreastDisease && !state.breastDiseaseType
-              ? 'bg-[#FDF3F3]'
+              ? 'bg-[#FEF2F2]'
               : ''
           }`}
           id="cm-breast"
@@ -1162,7 +1162,7 @@ export function Step4Comorbidities({
                 type="checkbox"
               />
               <div>
-                <span className="text-[13.5px] font-semibold text-[#241419] block leading-snug">
+                <span className="text-[13.5px] font-semibold text-[#1B212A] block leading-snug">
                   โรคก้อนเนื้อที่เต้านม
                 </span>
                 {state.hasBreastDisease && (
@@ -1173,7 +1173,7 @@ export function Step4Comorbidities({
               </div>
             </div>
             {!state.hasBreastDisease && (
-              <span className="text-[11px] px-2 py-0.5 rounded bg-[#f7eef1] text-[#664e56] shrink-0">
+              <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F3F6] text-[#4E5968] shrink-0">
                 มีข้อย่อย
               </span>
             )}
@@ -1208,7 +1208,7 @@ export function Step4Comorbidities({
                 ))}
               </div>
               {!state.breastDiseaseType ? (
-                <div className="p-2.5 rounded-xl bg-[#FDF3F3] border border-[#f0c7c7] text-[#8F1D1D] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] font-bold">
                   กรุณาเลือกข้อย่อยของโรคก้อนเนื้อที่เต้านมก่อนดำเนินการต่อ
                 </div>
               ) : state.breastDiseaseType === 'undiagnosed_mass' ? (
@@ -1264,7 +1264,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasMigraine', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               ปวดศีรษะไมเกรน (Migraine)
             </span>
           </label>
@@ -1300,7 +1300,7 @@ export function Step4Comorbidities({
                     />
                     <span>{m.l}</span>
                     {m.val !== 'with_aura' && !m.lockedOut && (
-                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#fff0f3] text-[#9e2d50] border border-[#f5cbd6] font-semibold">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#FDF5F7] text-[#9e2d50] border border-[#E3B8C5] font-semibold">
                         ล็อกตามอายุหน้า 1 ({age} ปี)
                       </span>
                     )}
@@ -1315,7 +1315,7 @@ export function Step4Comorbidities({
                       <div className="font-bold">
                         ผลประเมิน: COC(4) POP(3) DMPA(3) Implant(3) Cu-IUD(1)
                       </div>
-                      <div className="font-semibold text-[#7D490D]">
+                      <div className="font-semibold text-[#9A3412]">
                         แจ้งเตือน (CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                       </div>
                     </div>
@@ -1372,7 +1372,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasSle', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               โรคพุ่มพวง (SLE)
             </span>
           </label>
@@ -1385,7 +1385,7 @@ export function Step4Comorbidities({
                     <div className="font-bold">
                       ผลประเมิน: COC(4) POP(3) DMPA(3) Implant(3) Cu-IUD(1)
                     </div>
-                    <div className="font-semibold text-[#7D490D]">
+                    <div className="font-semibold text-[#9A3412]">
                       แจ้งเตือน (CAT 3): ส่งต่อปรึกษาแพทย์ หรือ ปรึกษาแพทย์ทางไกล (Teleconsult)
                     </div>
                   </div>
@@ -1413,7 +1413,7 @@ export function Step4Comorbidities({
       render: () => (
         <div
           className={`px-3.5 py-3 space-y-2.5 ${
-            step4SubError && state.hasEpilepsy && !state.epilepsyDrugType ? 'bg-[#FDF3F3]' : ''
+            step4SubError && state.hasEpilepsy && !state.epilepsyDrugType ? 'bg-[#FEF2F2]' : ''
           }`}
           id="cm-epi"
         >
@@ -1435,7 +1435,7 @@ export function Step4Comorbidities({
                 type="checkbox"
               />
               <div>
-                <span className="text-[13.5px] font-semibold text-[#241419] block leading-snug">
+                <span className="text-[13.5px] font-semibold text-[#1B212A] block leading-snug">
                   โรคลมชัก : ระบุยาที่ทานเพื่อป้องกันชัก
                 </span>
                 {state.hasEpilepsy && (
@@ -1446,7 +1446,7 @@ export function Step4Comorbidities({
               </div>
             </div>
             {!state.hasEpilepsy && (
-              <span className="text-[11px] px-2 py-0.5 rounded bg-[#f7eef1] text-[#664e56] shrink-0">
+              <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F3F6] text-[#4E5968] shrink-0">
                 มีข้อย่อย
               </span>
             )}
@@ -1478,7 +1478,7 @@ export function Step4Comorbidities({
                 ))}
               </div>
               {!state.epilepsyDrugType ? (
-                <div className="p-2.5 rounded-xl bg-[#FDF3F3] border border-[#f0c7c7] text-[#8F1D1D] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] font-bold">
                   กรุณาระบุกลุ่มยากันชักของโรคลมชักก่อนดำเนินการต่อ
                 </div>
               ) : state.epilepsyDrugType === 'enzyme_inducer' ? (
@@ -1538,7 +1538,7 @@ export function Step4Comorbidities({
               onChange={(e) => updateState('hasRifampicin', e.target.checked)}
               type="checkbox"
             />
-            <span className="text-[13.5px] font-semibold text-[#241419] leading-snug">
+            <span className="text-[13.5px] font-semibold text-[#1B212A] leading-snug">
               ยารักษาวัณโรค Rifampicin
             </span>
           </label>
@@ -1580,24 +1580,19 @@ export function Step4Comorbidities({
 
   return (
     <section className="step-panel flex flex-col gap-4" id="step-panel-4">
-      <div className="bg-white rounded-2xl border border-[#ebd9df] p-4 sm:p-5 flex flex-col gap-4">
+      <div className="clinical-panel p-5 sm:p-6 flex flex-col gap-4">
         {/* Step Header */}
-        <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-[#f2e4e9]">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#fff0f3] text-[#9e2d50] flex items-center justify-center font-bold text-[15px] border border-[#f5cbd6] shrink-0">
-              4
-            </div>
-            <div>
-              <h2 className="text-[17px] font-bold text-[#241419] leading-snug">
-                โรคประจำตัวและการใช้ยา
-              </h2>
-              <p className="text-[12.5px] text-[#664e56] mt-0.5">
-                ตรวจผลกระทบต่อระดับฮอร์โมนและข้อห้ามใช้
-              </p>
-            </div>
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E6EC]">
+          <div>
+            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#1B212A] leading-tight">
+              โรคประจำตัวและยาที่ใช้ประจำ
+            </h2>
+            <p className="text-[13.5px] text-[#4E5968] mt-1">
+              คัดกรองโรคประจำตัวและยาที่อาจส่งผลต่อระดับฮอร์โมนหรือเป็นข้อห้ามใช้ตามเกณฑ์ WHO MEC
+            </p>
           </div>
           {totalSelectedCount > 0 && (
-            <span className="px-2.5 py-1 rounded-full text-[11.5px] font-bold bg-[#fff0f3] text-[#9e2d50] border border-[#f5cbd6] shrink-0 tabular-nums">
+            <span className="px-2.5 py-1 rounded-[6px] text-[12px] font-semibold bg-[#FDF5F7] text-[#9e2d50] border border-[#E3B8C5] shrink-0 tabular-nums">
               เลือกแล้ว {totalSelectedCount} โรค
             </span>
           )}
@@ -1607,13 +1602,13 @@ export function Step4Comorbidities({
         <label
           className={`flex items-start gap-3 p-3.5 rounded-xl border transition-colors cursor-pointer ${
             state.noComorbidities
-              ? 'border-[#16563C] bg-[#F2F8F5]'
-              : 'border-[#ebd9df] bg-[#fcf8f9] hover:bg-[#fff5f7]'
+              ? 'border-[#14532D] bg-[#ECFDF3]'
+              : 'border-[#E2E6EC] bg-[#F8F9FB] hover:bg-[#FDF5F7]'
           }`}
         >
           <input
             checked={state.noComorbidities}
-            className="w-4 h-4 mt-0.5 accent-[#16563C] shrink-0"
+            className="w-4 h-4 mt-0.5 accent-[#14532D] shrink-0"
             onChange={(e) => {
               const checked = e.target.checked;
               updateState('noComorbidities', checked);
@@ -1628,8 +1623,8 @@ export function Step4Comorbidities({
             type="checkbox"
           />
           <div>
-            <strong className="text-[13.5px] text-[#241419] block">ไม่มีโรคประจำตัว</strong>
-            <span className="text-[12px] text-[#664e56]">
+            <strong className="text-[13.5px] text-[#1B212A] block">ไม่มีโรคประจำตัว</strong>
+            <span className="text-[12px] text-[#4E5968]">
               หากเลือกข้อนี้ ระบบจะล้างโรคประจำตัวและข้ามไปที่ประวัติแพ้ยาด้านล่าง
             </span>
           </div>
@@ -1640,7 +1635,7 @@ export function Step4Comorbidities({
           <div className="relative flex-1">
             <MaterialIcon
               name="search"
-              className="w-4 h-4 text-[#897175] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#687385] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <input
               type="text"
@@ -1648,14 +1643,14 @@ export function Step4Comorbidities({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาโรคหรือยา เช่น เบาหวาน, ไมเกรน, ตับแข็ง, Rifampicin..."
               aria-label="ค้นหาโรคประจำตัวหรือยา"
-              className="w-full h-10 pl-9 pr-8 rounded-xl border border-[#dcbfc4] bg-white text-[13px] text-[#241419] placeholder:text-[#897175] focus:outline-none focus:ring-2 focus:ring-[#9e2d50]"
+              className="clinical-input pl-9 pr-9"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="ล้างคำค้นหา"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-[#765660] hover:bg-[#fff0f3] flex items-center justify-center cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-[#687385] hover:bg-[#FDF5F7] flex items-center justify-center cursor-pointer"
               >
                 <MaterialIcon name="close" className="w-4 h-4" />
               </button>
@@ -1666,14 +1661,14 @@ export function Step4Comorbidities({
         {/* Categorized Disease Accordions (or Flat Search Results) */}
         {isSearching ? (
           filteredDiseases.length > 0 ? (
-            <div className="rounded-xl border border-[#ebd9df] bg-white divide-y divide-[#f2e4e9] overflow-hidden">
+            <div className="rounded-xl border border-[#E2E6EC] bg-white divide-y divide-[#E2E6EC] overflow-hidden">
               {filteredDiseases.map((d) => (
                 <React.Fragment key={d.id}>{d.render()}</React.Fragment>
               ))}
             </div>
           ) : (
-            <div className="p-5 rounded-xl border border-[#ebd9df] bg-[#fcf8f9] text-center space-y-2">
-              <p className="text-[13px] text-[#664e56]">
+            <div className="p-5 rounded-xl border border-[#E2E6EC] bg-[#F8F9FB] text-center space-y-2">
+              <p className="text-[13px] text-[#4E5968]">
                 ไม่พบรายการโรคหรือยาที่ตรงกับ &ldquo;{searchQuery}&rdquo;
               </p>
               <button
@@ -1706,20 +1701,20 @@ export function Step4Comorbidities({
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
                           hasValidationErr
-                            ? 'bg-[#FCEAEA] text-[#8F1D1D] border border-[#efc4c4]'
-                            : 'bg-[#fff0f3] text-[#9e2d50] border border-[#f5cbd6]'
+                            ? 'bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]'
+                            : 'bg-[#FDF5F7] text-[#9e2d50] border border-[#E3B8C5]'
                         }`}
                       >
                         {hasValidationErr ? 'กรุณาเลือกข้อย่อย' : `เลือก ${selectedInGroup}`}
                       </span>
                     ) : (
-                      <span className="text-[11px] text-[#897175] tabular-nums">
+                      <span className="text-[11px] text-[#687385] tabular-nums">
                         {items.length} โรค
                       </span>
                     )
                   }
                 >
-                  <div className="divide-y divide-[#f2e4e9]">
+                  <div className="divide-y divide-[#E2E6EC]">
                     {items.map((d) => (
                       <React.Fragment key={d.id}>{d.render()}</React.Fragment>
                     ))}
@@ -1731,14 +1726,14 @@ export function Step4Comorbidities({
         )}
 
         {/* โรคประจำตัวอื่นๆ + ประวัติการแพ้ยา (Clean single divided block) */}
-        <div className="rounded-xl border border-[#ebd9df] bg-white divide-y divide-[#f2e4e9]">
+        <div className="rounded-xl border border-[#E2E6EC] bg-white divide-y divide-[#E2E6EC]">
           <div className="p-3.5 space-y-1.5">
-            <label className="block text-[13px] font-semibold text-[#241419]" htmlFor="input-other-diseases">
+            <label className="block text-[13px] font-semibold text-[#1B212A]" htmlFor="input-other-diseases">
               โรคประจำตัวอื่นๆ (ระบุ):
             </label>
             <input
               id="input-other-diseases"
-              className="w-full h-10 px-3 rounded-lg border border-[#dcbfc4] bg-white text-[13.5px] text-[#241419] focus:outline-none focus:ring-2 focus:ring-[#9e2d50]"
+              className="clinical-input"
               onChange={(e) => updateState('otherDiseases', e.target.value)}
               placeholder="ระบุโรคประจำตัวอื่นๆ"
               type="text"
@@ -1747,7 +1742,7 @@ export function Step4Comorbidities({
           </div>
 
           <div className="p-3.5 space-y-2" id="allergy-section">
-            <strong className="text-[13px] text-[#241419] block">ประวัติการแพ้ยา:</strong>
+            <strong className="text-[13px] text-[#1B212A] block">ประวัติการแพ้ยา:</strong>
             <div className="flex items-center gap-5 text-[13px]">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1772,7 +1767,7 @@ export function Step4Comorbidities({
             </div>
             {state.hasDrugAllergy === 'yes' && (
               <input
-                className="w-full h-10 px-3 rounded-lg border border-[#dcbfc4] bg-white text-[13.5px] text-[#241419] focus:outline-none focus:ring-2 focus:ring-[#9e2d50]"
+                className="clinical-input"
                 onChange={(e) => updateState('drugAllergyDetail', e.target.value)}
                 placeholder="ระบุชื่อยาที่แพ้"
                 type="text"
@@ -1783,7 +1778,7 @@ export function Step4Comorbidities({
         </div>
 
         {/* Bottom Status Strip */}
-        <div className="p-3 rounded-xl bg-[#fff7f9] border border-[#f2dce2] text-[#7e2240] text-[12.5px] flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-[#FDF5F7] border border-[#E3B8C5] text-[#9E2D50] text-[12.5px] flex items-center gap-2">
           <MaterialIcon name="info" className="w-[18px] h-[18px] shrink-0 text-[#9e2d50]" />
           <span>
             {state.noComorbidities
