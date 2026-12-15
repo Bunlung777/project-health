@@ -74,25 +74,8 @@ export default function ContraceptiveDecisionSupportPage() {
 
   const stepperContainerRef = useRef<HTMLDivElement | null>(null);
   const stepNavRefs = useRef<Record<number, HTMLButtonElement | null>>({});
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
   const [step4SubError, setStep4SubError] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-
-  const updateStepperScrollState = () => {
-    const container = stepperContainerRef.current;
-    if (!container) return;
-    setCanScrollLeft(container.scrollLeft > 6);
-    setCanScrollRight(
-      container.scrollLeft + container.clientWidth < container.scrollWidth - 6
-    );
-  };
-
-  const scrollStepperBy = (delta: number) => {
-    const container = stepperContainerRef.current;
-    if (!container) return;
-    container.scrollBy({ left: delta, behavior: 'smooth' });
-  };
 
   useEffect(() => {
     const container = stepperContainerRef.current;
@@ -101,18 +84,9 @@ export default function ContraceptiveDecisionSupportPage() {
       const targetLeft =
         activeNav.offsetLeft - container.clientWidth / 2 + activeNav.offsetWidth / 2;
       container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-      const timer = setTimeout(updateStepperScrollState, 250);
-      window.scrollTo({ top: 0 });
-      return () => clearTimeout(timer);
     }
     window.scrollTo({ top: 0 });
   }, [currentStep]);
-
-  useEffect(() => {
-    updateStepperScrollState();
-    window.addEventListener('resize', updateStepperScrollState);
-    return () => window.removeEventListener('resize', updateStepperScrollState);
-  }, []);
 
   const age = typeof state.age === 'number' ? state.age : 28;
   const sbp = typeof state.sbp === 'number' ? state.sbp : 118;
@@ -470,28 +444,37 @@ export default function ContraceptiveDecisionSupportPage() {
         </div>
       </header>
 
-      {/* Structured Clinical Stepper Navigation (Sticky top-0 on Mobile, below Header on Desktop) */}
+      {/* Structured Clinical Stepper Navigation (Stitch Mobile 6-Segment + Pill Chips / Desktop 6-Col Pills) */}
       <nav
         aria-label="ขั้นตอนการประเมิน"
         className="w-full bg-white border-b border-[#E2E6EC] sticky top-0 lg:top-[58px] z-30 shadow-[0_1px_2px_rgba(16,24,40,0.04)] no-print"
       >
-        <div className="max-w-6xl mx-auto px-2 sm:px-4">
-          <div className="flex items-center gap-1">
-            {canScrollLeft && (
-              <button
-                type="button"
-                onClick={() => scrollStepperBy(-160)}
-                aria-label="เลื่อนขั้นตอนไปทางซ้าย"
-                className="md:hidden w-7 h-7 rounded-full bg-[#F8F9FB] border border-[#CBD2DC] text-[#4E5968] hover:text-[#9E2D50] flex items-center justify-center shrink-0 cursor-pointer"
-              >
-                <MaterialIcon name="chevron_left" className="w-4 h-4" />
-              </button>
-            )}
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-4 py-2.5">
+          {/* Mobile (< md): Step Indicator + 6-Segment Bar + Clean Scrollable Pill Chips */}
+          <div className="md:hidden space-y-2">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="font-semibold text-[#1B212A]">
+                ขั้นตอนที่ {currentStep} จาก 6 · {STEP_NAV[currentStep - 1]?.title}
+              </span>
+              <span className="text-[11.5px] font-bold text-[#9E2D50] tabular-nums">
+                {currentStep}/6
+              </span>
+            </div>
+
+            <div className="grid grid-cols-6 gap-1.5" aria-hidden="true">
+              {STEP_NAV.map((item) => (
+                <div
+                  key={item.step}
+                  className={`h-1.5 rounded-full transition-colors ${
+                    item.step <= currentStep ? 'bg-[#9E2D50]' : 'bg-[#E2E6EC]'
+                  }`}
+                />
+              ))}
+            </div>
 
             <div
               ref={stepperContainerRef}
-              onScroll={updateStepperScrollState}
-              className="flex md:grid md:grid-cols-6 items-stretch overflow-x-auto no-scrollbar scroll-smooth flex-1 min-w-0"
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth pt-0.5"
               id="stepper-container"
             >
               {STEP_NAV.map((item) => {
@@ -503,26 +486,66 @@ export default function ContraceptiveDecisionSupportPage() {
                     ref={(el) => {
                       stepNavRefs.current[item.step] = el;
                     }}
-                    className={`step-nav-item relative flex items-center md:justify-center gap-1.5 px-2.5 sm:px-3 py-2.5 sm:py-3 shrink-0 transition-colors cursor-pointer border-b-2 ${
+                    className={`step-nav-item inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border text-[12px] shrink-0 transition-colors cursor-pointer ${
                       isActive
-                        ? 'border-[#9E2D50] bg-[#FDF5F7]/70 text-[#9E2D50]'
+                        ? 'bg-[#FDF5F7] border-[#9E2D50] text-[#9E2D50] font-semibold'
                         : isCompleted
-                        ? 'border-transparent text-[#1B212A] hover:bg-[#F8F9FB]'
-                        : 'border-transparent text-[#4E5968] hover:bg-[#F8F9FB]'
+                        ? 'bg-[#ECFDF3] border-[#A7E3C1] text-[#14532D] font-medium'
+                        : 'bg-[#F4F5F7] border-[#E2E6EC] text-[#4E5968] font-medium'
                     }`}
                     id={`step-nav-${item.step}`}
                     onClick={() => goToStep(item.step)}
                     type="button"
                   >
                     <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 tabular-nums ${
+                      className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold shrink-0 tabular-nums ${
                         isActive
                           ? 'bg-[#9E2D50] text-white'
                           : isCompleted
-                          ? 'bg-[#ECFDF3] text-[#14532D] border border-[#A7E3C1]'
-                          : 'bg-[#F1F3F6] text-[#4E5968] border border-[#E2E6EC]'
+                          ? 'bg-[#14532D] text-white'
+                          : 'bg-[#CBD2DC] text-[#1B212A]'
                       }`}
                       id={`step-icon-${item.step}`}
+                    >
+                      {isCompleted ? (
+                        <MaterialIcon name="check" className="w-2.5 h-2.5" />
+                      ) : (
+                        item.step
+                      )}
+                    </span>
+                    <span id={`step-title-${item.step}`}>{item.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Tablet / Desktop (md+): Stitch 6-Column Solid Pill Stepper */}
+          <ol className="hidden md:grid md:grid-cols-6 gap-2">
+            {STEP_NAV.map((item) => {
+              const isActive = item.step === currentStep;
+              const isCompleted = item.step < currentStep;
+              return (
+                <li key={item.step}>
+                  <button
+                    type="button"
+                    onClick={() => goToStep(item.step)}
+                    className={`w-full flex items-center gap-2 px-3 py-2 rounded-[8px] border text-[13px] transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#9E2D50] border-[#9E2D50] text-white font-semibold shadow-xs'
+                        : isCompleted
+                        ? 'bg-[#ECFDF3] border-[#A7E3C1] text-[#14532D] font-semibold hover:bg-[#DCFCE7]'
+                        : 'bg-[#F8F9FB] border-[#E2E6EC] text-[#4E5968] font-medium hover:bg-[#FDF5F7] hover:border-[#E3B8C5] hover:text-[#9E2D50]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 tabular-nums ${
+                        isActive
+                          ? 'bg-white text-[#9E2D50]'
+                          : isCompleted
+                          ? 'bg-[#14532D] text-white'
+                          : 'bg-white text-[#4E5968] border border-[#CBD2DC]'
+                      }`}
                     >
                       {isCompleted ? (
                         <MaterialIcon name="check" className="w-3 h-3" />
@@ -530,34 +553,12 @@ export default function ContraceptiveDecisionSupportPage() {
                         item.step
                       )}
                     </span>
-                    <span
-                      className={`text-[12.5px] whitespace-nowrap ${
-                        isActive
-                          ? 'font-bold text-[#9E2D50]'
-                          : isCompleted
-                          ? 'font-semibold text-[#1B212A]'
-                          : 'font-medium text-[#4E5968]'
-                      }`}
-                      id={`step-title-${item.step}`}
-                    >
-                      {item.title}
-                    </span>
+                    <span className="truncate">{item.title}</span>
                   </button>
-                );
-              })}
-            </div>
-
-            {canScrollRight && (
-              <button
-                type="button"
-                onClick={() => scrollStepperBy(160)}
-                aria-label="เลื่อนขั้นตอนไปทางขวา"
-                className="md:hidden w-7 h-7 rounded-full bg-[#F8F9FB] border border-[#CBD2DC] text-[#4E5968] hover:text-[#9E2D50] flex items-center justify-center shrink-0 cursor-pointer"
-              >
-                <MaterialIcon name="chevron_right" className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </nav>
 
@@ -700,29 +701,29 @@ export default function ContraceptiveDecisionSupportPage() {
                     </ClinicalDisclosure>
                   </div>
 
-                  {/* Section 3: Vital Signs & Calculated BMI */}
-                  <div className="space-y-4 pt-5 border-t border-[#E2E6EC]">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
-                      <h3 className="text-[15.5px] font-bold text-[#1B212A]">
+                  {/* Section 3: Vital Signs & Calculated BMI (Stitch 2-col Mobile / 3-col Desktop) */}
+                  <div className="space-y-3.5 pt-5 border-t border-[#E2E6EC]">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-[15px] sm:text-[16px] font-bold text-[#1B212A]">
                         สัญญาณชีพและค่าดัชนีมวลกาย
                       </h3>
-                      <span className="text-[12px] text-[#687385]">
-                        คำนวณ BMI และประเมินความดันอัตโนมัติ
+                      <span className="text-[11.5px] font-medium text-[#687385] shrink-0">
+                        เกณฑ์เอเชีย
                       </span>
                     </div>
 
-                    {/* Anthropometrics Row: Weight + Height + Read-Only Calculated BMI */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {/* Anthropometrics Row: 2-col Weight & Height on Mobile + Read-only BMI Bar; 3-col on sm+ */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                       <div>
                         <label
-                          className="block text-[13.5px] font-semibold text-[#1B212A] mb-1.5"
+                          className="block text-[13px] font-semibold text-[#1B212A] mb-1.5"
                           htmlFor="input-weight"
                         >
-                          น้ำหนักตัว
+                          น้ำหนัก
                         </label>
                         <div className="relative">
                           <input
-                            className={`clinical-input pr-12 tabular-nums ${
+                            className={`clinical-input pr-10 tabular-nums ${
                               weightOutOfRange ? 'clinical-input-error' : ''
                             }`}
                             id="input-weight"
@@ -736,28 +737,27 @@ export default function ContraceptiveDecisionSupportPage() {
                             type="number"
                             value={state.weightKg}
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12.5px] text-[#687385] pointer-events-none">
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-[#687385] pointer-events-none">
                             กก.
                           </span>
                         </div>
                         {weightOutOfRange && (
-                          <p className="text-[12px] text-[#991B1B] mt-1">
-                            ช่วงมาตรฐาน {CLINICAL_BOUNDS.weightKg.min}–
-                            {CLINICAL_BOUNDS.weightKg.max} กก.
+                          <p className="text-[11.5px] text-[#991B1B] mt-1">
+                            {CLINICAL_BOUNDS.weightKg.min}–{CLINICAL_BOUNDS.weightKg.max} กก.
                           </p>
                         )}
                       </div>
 
                       <div>
                         <label
-                          className="block text-[13.5px] font-semibold text-[#1B212A] mb-1.5"
+                          className="block text-[13px] font-semibold text-[#1B212A] mb-1.5"
                           htmlFor="input-height"
                         >
                           ส่วนสูง
                         </label>
                         <div className="relative">
                           <input
-                            className={`clinical-input pr-12 tabular-nums ${
+                            className={`clinical-input pr-10 tabular-nums ${
                               heightOutOfRange ? 'clinical-input-error' : ''
                             }`}
                             id="input-height"
@@ -770,32 +770,34 @@ export default function ContraceptiveDecisionSupportPage() {
                             type="number"
                             value={state.heightCm}
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12.5px] text-[#687385] pointer-events-none">
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-[#687385] pointer-events-none">
                             ซม.
                           </span>
                         </div>
                         {heightOutOfRange && (
-                          <p className="text-[12px] text-[#991B1B] mt-1">
-                            ช่วงมาตรฐาน {CLINICAL_BOUNDS.heightCm.min}–
-                            {CLINICAL_BOUNDS.heightCm.max} ซม.
+                          <p className="text-[11.5px] text-[#991B1B] mt-1">
+                            {CLINICAL_BOUNDS.heightCm.min}–{CLINICAL_BOUNDS.heightCm.max} ซม.
                           </p>
                         )}
                       </div>
 
-                      {/* Calculated Read-only BMI Field */}
-                      <div>
+                      {/* Calculated Read-only BMI Field (Full-width bar on mobile, 3rd col on sm+) */}
+                      <div className="col-span-2 sm:col-span-1">
                         <label
-                          className="block text-[13.5px] font-semibold text-[#1B212A] mb-1.5"
+                          className="block text-[13px] font-semibold text-[#1B212A] mb-1.5"
                           htmlFor="calc-bmi-readonly"
                         >
-                          ดัชนีมวลกาย (BMI) <span className="text-[11.5px] font-normal text-[#687385]">(คำนวณอัตโนมัติ)</span>
+                          ดัชนีมวลกาย (BMI){' '}
+                          <span className="text-[11px] font-normal text-[#687385]">
+                            (อัตโนมัติ)
+                          </span>
                         </label>
                         <div
                           id="calc-bmi-readonly"
                           aria-readonly="true"
-                          className="h-[44px] px-3 rounded-[8px] border border-[#E2E6EC] bg-[#F8F9FB] flex items-center justify-between gap-2 tabular-nums"
+                          className="h-[44px] px-3.5 rounded-[8px] border border-[#E2E6EC] bg-[#F4F5F7] flex items-center justify-between gap-2 tabular-nums"
                         >
-                          <span className="text-[15px] font-bold text-[#1B212A]">
+                          <span className="text-[14.5px] font-bold text-[#1B212A]">
                             {evaluation.bmiInfo.bmi !== null
                               ? `${evaluation.bmiInfo.bmi.toFixed(1)} kg/m²`
                               : '—'}
@@ -813,18 +815,18 @@ export default function ContraceptiveDecisionSupportPage() {
                       </div>
                     </div>
 
-                    {/* Blood Pressure Row: SBP + DBP */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Blood Pressure Row: 2-Column Side-by-Side on Mobile & Desktop */}
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4">
                       <div>
                         <label
-                          className="block text-[13.5px] font-semibold text-[#1B212A] mb-1.5"
+                          className="block text-[13px] font-semibold text-[#1B212A] mb-1.5"
                           htmlFor="input-sbp"
                         >
-                          ความดันโลหิตตัวบน (SBP)
+                          ความดันตัวบน (SBP)
                         </label>
                         <div className="relative">
                           <input
-                            className={`clinical-input pr-16 tabular-nums ${
+                            className={`clinical-input pr-14 tabular-nums ${
                               bpInverted ? 'clinical-input-error' : ''
                             }`}
                             id="input-sbp"
@@ -837,7 +839,7 @@ export default function ContraceptiveDecisionSupportPage() {
                             type="number"
                             value={state.sbp}
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-[#687385] pointer-events-none">
+                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#687385] pointer-events-none">
                             mmHg
                           </span>
                         </div>
@@ -845,14 +847,14 @@ export default function ContraceptiveDecisionSupportPage() {
 
                       <div>
                         <label
-                          className="block text-[13.5px] font-semibold text-[#1B212A] mb-1.5"
+                          className="block text-[13px] font-semibold text-[#1B212A] mb-1.5"
                           htmlFor="input-dbp"
                         >
-                          ความดันโลหิตตัวล่าง (DBP)
+                          ความดันตัวล่าง (DBP)
                         </label>
                         <div className="relative">
                           <input
-                            className={`clinical-input pr-16 tabular-nums ${
+                            className={`clinical-input pr-14 tabular-nums ${
                               bpInverted ? 'clinical-input-error' : ''
                             }`}
                             id="input-dbp"
@@ -865,17 +867,17 @@ export default function ContraceptiveDecisionSupportPage() {
                             type="number"
                             value={state.dbp}
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-[#687385] pointer-events-none">
+                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#687385] pointer-events-none">
                             mmHg
                           </span>
                         </div>
-                        {bpInverted && (
-                          <p className="text-[12px] text-[#991B1B] mt-1">
-                            ค่า DBP ต้องน้อยกว่าค่า SBP กรุณาตรวจสอบอีกครั้ง
-                          </p>
-                        )}
                       </div>
                     </div>
+                    {bpInverted && (
+                      <p className="text-[12px] text-[#991B1B] -mt-1.5">
+                        ค่าความดันตัวล่าง (DBP) ต้องน้อยกว่าตัวบน (SBP) กรุณาตรวจสอบอีกครั้ง
+                      </p>
+                    )}
 
                     {/* Live BMI & BP Clinical Status Callouts */}
                     <div className="space-y-2.5">
@@ -1003,22 +1005,22 @@ export default function ContraceptiveDecisionSupportPage() {
                     </div>
                   </div>
 
-                  {/* Section 4: Risk Factors (Smoking) */}
-                  <div className="space-y-3 pt-5 border-t border-[#E2E6EC]">
-                    <h3 className="text-[16px] font-semibold text-[#1B212A]">
+                  {/* Section 4: Risk Factors (Smoking — Stitch Segmented Choice + Clean Expandable Input) */}
+                  <div className="space-y-2.5 pt-5 border-t border-[#E2E6EC]">
+                    <h3 className="text-[15px] sm:text-[16px] font-bold text-[#1B212A]">
                       ปัจจัยเสี่ยงจากการสูบบุหรี่
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <label
-                        className={`flex items-center gap-2.5 px-3.5 h-[46px] rounded-[8px] border cursor-pointer transition-colors ${
+                        className={`flex items-center justify-center gap-2 h-[44px] px-3 rounded-[8px] border text-[13.5px] cursor-pointer transition-colors ${
                           state.smokingStatus === 'none'
-                            ? 'border-[#9E2D50] bg-[#FDF5F7]'
-                            : 'border-[#CBD2DC] bg-white hover:bg-[#F8F9FB]'
+                            ? 'border-[#9E2D50] bg-[#FDF5F7] text-[#9E2D50] font-semibold'
+                            : 'border-[#CBD2DC] bg-white text-[#4E5968] font-medium hover:bg-[#F8F9FB]'
                         }`}
                       >
                         <input
                           checked={state.smokingStatus === 'none'}
-                          className="w-4 h-4 shrink-0"
+                          className="sr-only"
                           id="input-smoking-none"
                           name="smoking-status"
                           onChange={() =>
@@ -1031,19 +1033,19 @@ export default function ContraceptiveDecisionSupportPage() {
                           }
                           type="radio"
                         />
-                        <span className="text-[14px] font-semibold text-[#1B212A]">ไม่สูบบุหรี่</span>
+                        <span>ไม่สูบบุหรี่</span>
                       </label>
 
                       <label
-                        className={`flex items-center gap-2 px-3.5 min-h-[46px] py-1.5 rounded-[8px] border cursor-pointer transition-colors ${
+                        className={`flex items-center justify-center gap-2 h-[44px] px-3 rounded-[8px] border text-[13.5px] cursor-pointer transition-colors ${
                           state.smokingStatus === 'smoker'
-                            ? 'border-[#9E2D50] bg-[#FDF5F7]'
-                            : 'border-[#CBD2DC] bg-white hover:bg-[#F8F9FB]'
+                            ? 'border-[#9E2D50] bg-[#FDF5F7] text-[#9E2D50] font-semibold'
+                            : 'border-[#CBD2DC] bg-white text-[#4E5968] font-medium hover:bg-[#F8F9FB]'
                         }`}
                       >
                         <input
                           checked={state.smokingStatus === 'smoker'}
-                          className="w-4 h-4 shrink-0"
+                          className="sr-only"
                           id="input-smoking-yes"
                           name="smoking-status"
                           onChange={() =>
@@ -1056,38 +1058,43 @@ export default function ContraceptiveDecisionSupportPage() {
                           }
                           type="radio"
                         />
-                        <span className="text-[14px] font-semibold text-[#1B212A] shrink-0">
-                          สูบ (ระบุ)
-                        </span>
-                        <input
-                          aria-label="จำนวนบุหรี่ (มวน/วัน)"
-                          className="w-20 h-8 px-2 rounded-[6px] border border-[#CBD2DC] bg-white text-[14px] font-semibold text-[#1B212A] text-center tabular-nums focus:outline-none focus:border-[#9E2D50]"
-                          id="input-cigarettes"
-                          max={100}
-                          min={0}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            mutateState((prev) => ({
-                              ...prev,
-                              smokingStatus: 'smoker',
-                              cigarettesPerDay: raw === '' ? '' : Number(raw),
-                            }));
-                          }}
-                          onFocus={() => {
-                            if (state.smokingStatus !== 'smoker') {
+                        <span>สูบบุหรี่ (ระบุ)</span>
+                      </label>
+                    </div>
+
+                    {state.smokingStatus === 'smoker' && (
+                      <div className="pt-0.5">
+                        <label
+                          className="block text-[12.5px] font-semibold text-[#1B212A] mb-1"
+                          htmlFor="input-cigarettes"
+                        >
+                          จำนวนบุหรี่ที่สูบต่อวัน
+                        </label>
+                        <div className="relative">
+                          <input
+                            aria-label="จำนวนบุหรี่ (มวน/วัน)"
+                            className="clinical-input pr-20 tabular-nums"
+                            id="input-cigarettes"
+                            max={100}
+                            min={0}
+                            onChange={(e) => {
+                              const raw = e.target.value;
                               mutateState((prev) => ({
                                 ...prev,
                                 smokingStatus: 'smoker',
+                                cigarettesPerDay: raw === '' ? '' : Number(raw),
                               }));
-                            }
-                          }}
-                          placeholder="จำนวน"
-                          type="number"
-                          value={state.smokingStatus === 'smoker' ? state.cigarettesPerDay : ''}
-                        />
-                        <span className="text-[12.5px] text-[#4E5968] shrink-0">มวน/วัน</span>
-                      </label>
-                    </div>
+                            }}
+                            placeholder="ระบุจำนวน"
+                            type="number"
+                            value={state.cigarettesPerDay}
+                          />
+                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12.5px] text-[#687385] pointer-events-none">
+                            มวน/วัน
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
                     {state.smokingStatus === 'smoker' && (
                       <ClinicalDisclosure
@@ -1137,12 +1144,12 @@ export default function ContraceptiveDecisionSupportPage() {
                     )}
                   </div>
 
-                  {/* Section 5: Postpartum & Breastfeeding */}
-                  <div className="space-y-3 pt-5 border-t border-[#E2E6EC]">
-                    <h3 className="text-[16px] font-semibold text-[#1B212A]">
+                  {/* Section 5: Postpartum & Breastfeeding (Stitch Clean Spaced Radio Cards) */}
+                  <div className="space-y-2.5 pt-5 border-t border-[#E2E6EC]">
+                    <h3 className="text-[15px] sm:text-[16px] font-bold text-[#1B212A]">
                       ภาวะหลังคลอดและการให้นมบุตร
                     </h3>
-                    <div className="rounded-[8px] border border-[#E2E6EC] bg-white divide-y divide-[#E2E6EC] overflow-hidden">
+                    <div className="space-y-2">
                       {[
                         {
                           checked: !state.redFlagPostpartum || state.postpartumPeriod === 'none',
@@ -1197,8 +1204,10 @@ export default function ContraceptiveDecisionSupportPage() {
                       ].map((opt) => (
                         <label
                           key={opt.value}
-                          className={`flex items-center gap-3 px-4 py-3 cursor-pointer min-h-[46px] transition-colors ${
-                            opt.checked ? 'bg-[#FDF5F7]' : 'hover:bg-[#F8F9FB]'
+                          className={`flex items-center gap-3 px-3.5 py-3 rounded-[8px] border cursor-pointer min-h-[46px] transition-colors ${
+                            opt.checked
+                              ? 'border-[#9E2D50] bg-[#FDF5F7]'
+                              : 'border-[#E2E6EC] bg-white hover:bg-[#F8F9FB]'
                           }`}
                         >
                           <input
@@ -1210,7 +1219,7 @@ export default function ContraceptiveDecisionSupportPage() {
                             value={opt.value}
                           />
                           <span
-                            className={`text-[14px] ${
+                            className={`text-[13.5px] sm:text-[14px] leading-snug ${
                               opt.checked
                                 ? 'font-semibold text-[#9E2D50]'
                                 : 'font-medium text-[#1B212A]'
